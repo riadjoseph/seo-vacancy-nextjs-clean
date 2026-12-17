@@ -46,6 +46,11 @@ export async function GET() {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,
+    },    {
+      url: `${baseUrl}/agents`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
     },
   ]
 

@@ -20,6 +20,7 @@ export async function GET() {
     `${baseUrl}/blog`,
     `${baseUrl}/tools`,
     `${baseUrl}/tools/indexnow`,
+    `${baseUrl}/agents`,
   ]
 
   // Blog posts

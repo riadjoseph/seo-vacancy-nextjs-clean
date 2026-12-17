@@ -114,7 +114,9 @@ export function middleware(req: NextRequest) {
   if (BOT_LOG_URL && BOT_UA_REGEX.test(ua)) {
     // Classify content type for response size estimation
     let content_type = 'html'
-    if (pathname.endsWith('.md')) content_type = 'markdown'
+    if (pathname === '/mcp') content_type = 'mcp'
+    else if (pathname === '/openapi.json') content_type = 'openapi'
+    else if (pathname.endsWith('.md')) content_type = 'markdown'
     else if (pathname === '/llms.txt' || pathname === '/llms.md') content_type = 'llms_txt'
     else if (pathname === '/robots.txt') content_type = 'robots_txt'
     else if (pathname === '/sitemap.txt') content_type = 'sitemap_txt'

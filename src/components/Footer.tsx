@@ -190,6 +190,7 @@ export async function Footer() {
             <ul className="space-y-2 text-sm">
               <li><Link href="/blog" className="hover:text-secondary-foreground">Blog</Link></li>
               <li><Link href="/tools" className="hover:text-secondary-foreground">Tools</Link></li>
+              <li><Link href="/agents" className="hover:text-secondary-foreground">For AI Agents (MCP &amp; API)</Link></li>
               <li><Link href="/auth/magic-link" className="hover:text-secondary-foreground">Post a Job</Link></li>
               <li><Link href="/about" className="hover:text-secondary-foreground">About</Link></li>
               <li><Link href="/contact" className="hover:text-secondary-foreground">Contact</Link></li>
