@@ -119,6 +119,8 @@ export async function GET(
   return new Response(markdown, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
+      // The HTML job page is the canonical version; this Markdown copy is for agents.
+      Link: `<${baseUrl}/job/${job.slug}>; rel="canonical"`,
       'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400',
     },
   })
