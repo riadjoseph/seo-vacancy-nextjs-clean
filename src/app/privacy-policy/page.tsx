@@ -97,7 +97,7 @@ export default function PrivacyPolicyPage() {
                 We currently use free accounts on trusted platforms:
               </p>
               <ul className="list-disc list-inside text-gray-700 space-y-2 mb-3">
-                <li><strong>Netlify</strong> - Hosts our website with enterprise-grade security and SSL encryption</li>
+                <li><strong>Vercel</strong> - Hosts our website with enterprise-grade security and SSL encryption</li>
                 <li><strong>Supabase</strong> - Stores job postings and user authentication tokens in a secure PostgreSQL database</li>
               </ul>
               <p className="text-gray-700 leading-relaxed">
