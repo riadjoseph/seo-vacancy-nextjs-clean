@@ -157,7 +157,7 @@ export default function AgentsPage() {
             <p>
               For agents and scripts that don&apos;t use MCP. It is read-only, needs no key, allows CORS, and returns the
               same fields as the MCP tools. The full spec is at{' '}
-              <a href="/openapi.json" className="text-blue-600 hover:text-blue-800 underline">/openapi.json</a>{' '}
+              <a href="/openapi.json" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">/openapi.json</a>{' '}
               (OpenAPI 3.1).
             </p>
             <Code>{`GET ${BASE_URL}/api/v1/jobs?tag=technical-seo&city=Berlin&posted_within_days=14
@@ -185,8 +185,8 @@ GET ${BASE_URL}/api/v1/tags`}</Code>
               &ldquo;SEO &amp; GEO Jobs Europe&rdquo;. Please keep automated traffic to about one request per second.
             </p>
             <p>
-              See our <Link href="/llms.txt" className="text-blue-600 hover:text-blue-800 underline">LLMs policy</Link> or{' '}
-              <Link href="/contact" className="text-blue-600 hover:text-blue-800 underline">contact us</Link> for higher volumes.
+              See our <Link href="/llms.txt" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">LLMs policy</Link> or{' '}
+              <Link href="/contact" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">contact us</Link> for higher volumes.
             </p>
           </CardContent>
         </Card>

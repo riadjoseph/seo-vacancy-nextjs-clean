@@ -65,10 +65,10 @@ export async function RelatedJobs({ currentJobId, city }: RelatedJobsProps) {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-gray-600" />
+          <MapPin className="h-5 w-5 text-gray-600 dark:text-gray-400" />
           <h2 className="text-xl font-semibold">Other SEO Jobs in {capitalizedCity}</h2>
         </div>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Discover more SEO opportunities in {capitalizedCity}
         </p>
       </CardHeader>
@@ -87,7 +87,7 @@ export async function RelatedJobs({ currentJobId, city }: RelatedJobsProps) {
           <div className="mt-4 text-center">
             <Link 
               href={`/jobs/city/${city.toLowerCase()}`}
-              className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
+              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline font-medium"
             >
               View all {relatedJobs.length} SEO jobs in {capitalizedCity} →
             </Link>

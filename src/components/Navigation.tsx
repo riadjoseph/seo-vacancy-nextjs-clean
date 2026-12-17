@@ -116,7 +116,7 @@ export function Navigation() {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-4">
+          <div className="md:hidden border-t border-gray-200 dark:border-gray-700 py-4">
             <div className="flex flex-col space-y-4">
               <Link href="/blog" onClick={closeMobileMenu}>
                 <Button variant="ghost" className="w-full justify-start">Blog</Button>

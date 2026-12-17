@@ -124,7 +124,7 @@ export default async function IndexNowToolPage() {
         </ol>
         <p><strong>Method B (Plugin)</strong></p>
         <ul>
-          <li>Install <a href="https://wordpress.org/plugins/indexnow/" className="text-blue-600 hover:underline">IndexNow Plugin</a>.</li>
+          <li>Install <a href="https://wordpress.org/plugins/indexnow/" className="text-blue-600 dark:text-blue-400 hover:underline">IndexNow Plugin</a>.</li>
           <li>Go to Settings → IndexNow, paste your key, Save.</li>
           <li>The plugin auto-generates <code>&lt;key&gt;.txt</code> and submits changes automatically.</li>
         </ul>

@@ -213,7 +213,7 @@ export default async function TagJobsPage({ params, searchParams }: TagJobsPageP
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800">
+        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ArrowLeft className="h-4 w-4" />
           Back to All Jobs
         </Link>

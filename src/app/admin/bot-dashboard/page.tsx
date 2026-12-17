@@ -42,7 +42,7 @@ export default function BotDashboardPage() {
               href="https://linkedin.com/in/riadjoseph"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 hover:text-blue-800 underline"
+              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
             >
               Riad JOSEPH
             </a>

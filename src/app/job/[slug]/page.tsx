@@ -213,7 +213,7 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
                   </div>
                 </div>
                 {job.featured && (
-                  <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                  <Badge className="bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200 border-yellow-300">
                     Featured
                   </Badge>
                 )}

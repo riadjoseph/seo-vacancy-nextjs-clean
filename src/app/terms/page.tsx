@@ -20,7 +20,7 @@ export default function TermsOfServicePage() {
   return (
     <div className="container mx-auto py-8 px-4 max-w-4xl">
       <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800">
+        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ArrowLeft className="h-4 w-4" />
           Back to Jobs
         </Link>
@@ -28,10 +28,10 @@ export default function TermsOfServicePage() {
 
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
-          <FileText className="h-8 w-8 text-blue-600" />
+          <FileText className="h-8 w-8 text-blue-600 dark:text-blue-400" />
           Terms of Service
         </h1>
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-400">
           Please read the Terms of Service in order to make the best use of WakeUpHappy.
         </p>
       </div>
@@ -43,7 +43,7 @@ export default function TermsOfServicePage() {
             <h2 className="text-2xl font-bold">Acceptance of Terms</h2>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               By accessing or using WakeUpHappy (the &quot;Service&quot;), you agree to be bound by these Terms of Service
               and our Privacy Policy. If you do not agree to these terms, do not use the Service.
             </p>
@@ -55,7 +55,7 @@ export default function TermsOfServicePage() {
           <CardHeader>
             <h2 className="text-2xl font-bold">Use of the Service</h2>
           </CardHeader>
-          <CardContent className="space-y-3 text-gray-700 leading-relaxed">
+          <CardContent className="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed">
             <p>
               You agree to use the Service only for lawful purposes and in accordance with these Terms. You are responsible for
               all activity conducted under your account.
@@ -75,7 +75,7 @@ export default function TermsOfServicePage() {
           <CardHeader>
             <h2 className="text-2xl font-bold">Job Postings and User Content</h2>
           </CardHeader>
-          <CardContent className="space-y-3 text-gray-700 leading-relaxed">
+          <CardContent className="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed">
             <p>
               If you submit job postings or other content, you represent that you have the right to share it and that the content is
               accurate, lawful, and does not infringe third-party rights. We may remove content that violates these Terms.
@@ -98,7 +98,7 @@ export default function TermsOfServicePage() {
             <h2 className="text-2xl font-bold">Intellectual Property</h2>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               All trademarks, logos, and content on the Service (excluding user content) are the property of their respective
               owners and protected by applicable intellectual property laws. You may not copy, modify, distribute, or create
               derivative works without permission.
@@ -111,7 +111,7 @@ export default function TermsOfServicePage() {
           <CardHeader>
             <h2 className="text-2xl font-bold">Disclaimers</h2>
           </CardHeader>
-          <CardContent className="space-y-3 text-gray-700 leading-relaxed">
+          <CardContent className="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed">
             <p>
               The Service is provided on an &quot;as is&quot; and &quot;as available&quot; basis without warranties of any kind, whether express or
               implied, including but not limited to merchantability, fitness for a particular purpose, and non-infringement.
@@ -128,12 +128,12 @@ export default function TermsOfServicePage() {
             <h2 className="text-2xl font-bold">Limitation of Liability</h2>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               To the maximum extent permitted by law, WakeUpHappy and its affiliates shall not be liable for any indirect,
               incidental, special, consequential, or punitive damages, or any loss of profits or revenues, arising out of or in
               connection with your use of the Service.
             </p>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               Without limiting the foregoing, WakeUpHappy does not warrant the accuracy, completeness, or reliability of any job
               listing or employer information and is not responsible or liable for the suitability of any job for any applicant,
               hiring decisions or outcomes, employment terms, workplace conditions, or any interactions between applicants and
@@ -148,7 +148,7 @@ export default function TermsOfServicePage() {
             <h2 className="text-2xl font-bold">Termination</h2>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               We may suspend or terminate your access to the Service at any time if you violate these Terms or if we are required
               to do so by law.
             </p>
@@ -161,7 +161,7 @@ export default function TermsOfServicePage() {
             <h2 className="text-2xl font-bold">Governing Law</h2>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               These Terms are governed by and construed in accordance with applicable laws. Any disputes shall be subject to the
               exclusive jurisdiction of the competent courts in your region, unless otherwise required by law.
             </p>
@@ -174,15 +174,15 @@ export default function TermsOfServicePage() {
             <h2 className="text-2xl font-bold">Contact Us</h2>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
               If you have questions about these Terms, please reach out via the social channels listed on our{' '}
-              <Link href="/contact" className="text-blue-600 hover:text-blue-800 underline">Contact</Link> page.
+              <Link href="/contact" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">Contact</Link> page.
             </p>
           </CardContent>
         </Card>
 
         {/* Last Updated */}
-        <div className="text-center text-sm text-gray-500 pt-6 border-t">
+        <div className="text-center text-sm text-gray-500 dark:text-gray-400 pt-6 border-t">
           <p>Last updated: August 31, 2025</p>
         </div>
       </div>

@@ -172,7 +172,7 @@ export default function SignInPage() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800">
+        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ArrowLeft className="h-4 w-4" />
           Back to Jobs
         </Link>
@@ -192,8 +192,8 @@ export default function SignInPage() {
               view="magic_link"
               redirectTo={`${window.location.origin}/auth/callback?next=/my-jobs`}
             />
-            <p className="mt-4 text-sm text-gray-600">
-              Prefer email? <Link href="/auth/magic-link" className="text-blue-600 hover:underline">
+            <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+              Prefer email? <Link href="/auth/magic-link" className="text-blue-600 dark:text-blue-400 hover:underline">
                 Use Magic Link instead
               </Link>
             </p>

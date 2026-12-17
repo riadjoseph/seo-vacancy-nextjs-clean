@@ -44,10 +44,10 @@ export default async function BlogPostPage({ params }: PageProps) {
       <article className="space-y-8">
         <header>
           <h1 className="text-3xl font-bold mb-2">{post.title}</h1>
-          <p className="text-sm text-gray-500" suppressHydrationWarning>
+          <p className="text-sm text-gray-500 dark:text-gray-400" suppressHydrationWarning>
             {new Date(post.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
           </p>
-          <p className="text-sm text-gray-600">By {post.authorName || author.name}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">By {post.authorName || author.name}</p>
         </header>
 
         <Card>

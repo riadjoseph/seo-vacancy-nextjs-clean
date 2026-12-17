@@ -36,10 +36,10 @@ export default function BlogIndexPage() {
         {posts.map(post => (
           <Card key={post.slug}>
             <CardHeader>
-              <Link href={`/blog/${post.slug}`} className="text-2xl font-semibold hover:text-blue-600">
+              <Link href={`/blog/${post.slug}`} className="text-2xl font-semibold hover:text-blue-600 dark:hover:text-blue-400">
                 {post.title}
               </Link>
-              <p className="text-sm text-gray-500" suppressHydrationWarning>
+              <p className="text-sm text-gray-500 dark:text-gray-400" suppressHydrationWarning>
                 {new Date(post.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
               </p>
             </CardHeader>

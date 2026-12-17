@@ -69,33 +69,33 @@ export function SearchSection({ onSearch }: SearchSectionProps) {
           )}
         </form>
         
-        <div className="mt-4 flex flex-wrap gap-2 text-sm text-gray-600">
+        <div className="mt-4 flex flex-wrap gap-2 text-sm text-gray-600 dark:text-gray-400">
           <span>Popular searches:</span>
           <button 
             type="button"
             onClick={() => setQuery('SEO')}
-            className="text-blue-600 hover:underline"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             SEO
           </button>
           <button 
             type="button"
             onClick={() => setQuery('Marketing')}
-            className="text-blue-600 hover:underline"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             Marketing
           </button>
           <button 
             type="button"
             onClick={() => setQuery('Remote')}
-            className="text-blue-600 hover:underline"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             Remote
           </button>
           <button 
             type="button"
             onClick={() => setQuery('JavaScript')}
-            className="text-blue-600 hover:underline"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             JavaScript
           </button>

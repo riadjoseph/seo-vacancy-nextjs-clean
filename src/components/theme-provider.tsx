@@ -2,7 +2,11 @@
 
 import * as React from "react"
 
+// The initial class on <html> is set before first paint by THEME_INIT_SCRIPT in
+// app/layout.tsx. This provider only keeps it in sync after user or system changes.
+
 type Theme = "dark" | "light" | "system"
+type ResolvedTheme = "dark" | "light"
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -12,64 +16,70 @@ type ThemeProviderProps = {
 
 type ThemeProviderState = {
   theme: Theme
+  resolvedTheme: ResolvedTheme
   setTheme: (theme: Theme) => void
 }
 
-const initialState: ThemeProviderState = {
-  theme: "system",
-  setTheme: () => null,
+const ThemeProviderContext = React.createContext<ThemeProviderState | undefined>(undefined)
+
+function systemTheme(): ResolvedTheme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
-const ThemeProviderContext = React.createContext<ThemeProviderState>(initialState)
+function applyTheme(resolved: ResolvedTheme) {
+  const root = document.documentElement
+  root.classList.remove("light", "dark")
+  root.classList.add(resolved)
+  root.classList.toggle("cc--darkmode", resolved === "dark") // cookie banner's dark theme
+  root.style.colorScheme = resolved
+}
 
-export function ThemeProvider({
-  children,
-  defaultTheme = "system",
-  storageKey = "ui-theme",
-  ...props
-}: ThemeProviderProps) {
-  const [theme, setTheme] = React.useState<Theme>(
-    () => (typeof window !== "undefined" && localStorage.getItem(storageKey)) as Theme || defaultTheme
-  )
+export function ThemeProvider({ children, defaultTheme = "system", storageKey = "ui-theme" }: ThemeProviderProps) {
+  // Start from defaults so server and client render the same markup; read storage after mount.
+  const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
+  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>("light")
+  const [loaded, setLoaded] = React.useState(false)
 
   React.useEffect(() => {
-    const root = window.document.documentElement
+    const stored = localStorage.getItem(storageKey) as Theme | null
+    if (stored === "dark" || stored === "light" || stored === "system") setThemeState(stored)
+    setResolvedTheme(document.documentElement.classList.contains("dark") ? "dark" : "light")
+    setLoaded(true)
+  }, [storageKey])
 
-    root.classList.remove("light", "dark")
-
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light"
-
-      root.classList.add(systemTheme)
+  React.useEffect(() => {
+    if (!loaded) return // the init script already applied the right theme; don't override it before storage is read
+    if (theme !== "system") {
+      setResolvedTheme(theme)
+      applyTheme(theme)
       return
     }
+    const media = window.matchMedia("(prefers-color-scheme: dark)")
+    const sync = () => {
+      const resolved = systemTheme()
+      setResolvedTheme(resolved)
+      applyTheme(resolved)
+    }
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [theme, loaded])
 
-    root.classList.add(theme)
-  }, [theme])
-
-  const value = {
-    theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
-      setTheme(theme)
+  const setTheme = React.useCallback(
+    (next: Theme) => {
+      localStorage.setItem(storageKey, next)
+      setThemeState(next)
     },
-  }
-
-  return (
-    <ThemeProviderContext.Provider {...props} value={value}>
-      {children}
-    </ThemeProviderContext.Provider>
+    [storageKey]
   )
+
+  const value = React.useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme])
+
+  return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>
 }
 
 export const useTheme = () => {
   const context = React.useContext(ThemeProviderContext)
-
-  if (context === undefined)
-    throw new Error("useTheme must be used within a ThemeProvider")
-
+  if (context === undefined) throw new Error("useTheme must be used within a ThemeProvider")
   return context
 }

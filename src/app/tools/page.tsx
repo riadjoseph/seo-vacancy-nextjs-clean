@@ -36,7 +36,7 @@ export default function ToolsIndexPage() {
           </CardHeader>
           <CardContent>
             <p className="text-gray-700 dark:text-gray-300 mb-3">Submit up to 50 URLs to IndexNow. Provide your key and URLs, and we&apos;ll send them to the IndexNow API.</p>
-            <Link href="/tools/indexnow" className="text-blue-600 hover:text-blue-800 underline">
+            <Link href="/tools/indexnow" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">
               Open IndexNow Tool
             </Link>
           </CardContent>

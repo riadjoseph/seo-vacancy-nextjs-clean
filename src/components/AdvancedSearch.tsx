@@ -230,7 +230,7 @@ export function AdvancedSearch({ onSearch }: AdvancedSearchProps) {
         {/* Active Filters Display */}
         {hasFilters && !showAdvanced && (
           <div className="flex flex-wrap gap-2 pt-4 border-t">
-            <span className="text-sm text-gray-600">Active filters:</span>
+            <span className="text-sm text-gray-600 dark:text-gray-400">Active filters:</span>
             {filters.query && (
               <Badge variant="secondary">Query: {filters.query}</Badge>
             )}
@@ -251,29 +251,29 @@ export function AdvancedSearch({ onSearch }: AdvancedSearchProps) {
 
         {/* Popular Searches */}
         {!hasFilters && (
-          <div className="flex flex-wrap gap-2 text-sm text-gray-600 pt-4 border-t">
+          <div className="flex flex-wrap gap-2 text-sm text-gray-600 dark:text-gray-400 pt-4 border-t">
             <span>Popular searches:</span>
             <button 
               onClick={() => setFilters(prev => ({ ...prev, query: 'SEO' }))}
-              className="text-blue-600 hover:underline"
+              className="text-blue-600 dark:text-blue-400 hover:underline"
             >
               SEO
             </button>
             <button 
               onClick={() => setFilters(prev => ({ ...prev, query: 'Remote' }))}
-              className="text-blue-600 hover:underline"
+              className="text-blue-600 dark:text-blue-400 hover:underline"
             >
               Remote
             </button>
             <button 
               onClick={() => setFilters(prev => ({ ...prev, query: 'JavaScript' }))}
-              className="text-blue-600 hover:underline"
+              className="text-blue-600 dark:text-blue-400 hover:underline"
             >
               JavaScript
             </button>
             <button 
               onClick={() => setFilters(prev => ({ ...prev, city: 'London' }))}
-              className="text-blue-600 hover:underline"
+              className="text-blue-600 dark:text-blue-400 hover:underline"
             >
               London
             </button>

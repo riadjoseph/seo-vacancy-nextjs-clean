@@ -36,7 +36,7 @@ export function Pagination({ data, className }: PaginationProps) {
           Previous
         </Link>
       ) : (
-        <span className="flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-gray-100 border border-gray-300 rounded-l-md cursor-not-allowed">
+        <span className="flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-gray-100 dark:bg-muted border border-gray-300 dark:border-gray-600 rounded-l-md cursor-not-allowed">
           <ChevronLeft className="w-4 h-4 mr-1" />
           Previous
         </span>
@@ -49,7 +49,7 @@ export function Pagination({ data, className }: PaginationProps) {
             return (
               <span
                 key={range.key}
-                className="px-3 py-2 text-sm font-medium text-gray-500"
+                className="px-3 py-2 text-sm font-medium text-gray-500 dark:text-gray-400"
                 aria-hidden="true"
               >
                 ...
@@ -93,7 +93,7 @@ export function Pagination({ data, className }: PaginationProps) {
           <ChevronRight className="w-4 h-4 ml-1" />
         </Link>
       ) : (
-        <span className="flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-gray-100 border border-gray-300 rounded-r-md cursor-not-allowed">
+        <span className="flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-gray-100 dark:bg-muted border border-gray-300 dark:border-gray-600 rounded-r-md cursor-not-allowed">
           Next
           <ChevronRight className="w-4 h-4 ml-1" />
         </span>
@@ -120,14 +120,14 @@ export function PaginationSummary({ data, className }: PaginationSummaryProps) {
   // Don't show summary if there are no items
   if (totalItems === 0) {
     return (
-      <div className={cn('text-sm text-gray-600', className)}>
+      <div className={cn('text-sm text-gray-600 dark:text-gray-400', className)}>
         No jobs found
       </div>
     )
   }
 
   return (
-    <div className={cn('text-sm text-gray-600', className)}>
+    <div className={cn('text-sm text-gray-600 dark:text-gray-400', className)}>
       Showing <span className="font-medium">{startItem}</span> to{' '}
       <span className="font-medium">{endItem}</span> of{' '}
       <span className="font-medium">{totalItems}</span> jobs

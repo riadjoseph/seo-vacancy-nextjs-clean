@@ -120,10 +120,10 @@ async function CityJobsList({ city, page }: { city: string; page: number }) {
     return (
       <div className="text-center py-12">
         <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h2 className="text-xl font-semibold text-gray-800 mb-2">
+        <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">
           No SEO jobs found in {decodedCity}
         </h2>
-        <p className="text-gray-600 mb-6">
+        <p className="text-gray-600 dark:text-gray-400 mb-6">
           We don&apos;t have any SEO job listings for {decodedCity} right now.
         </p>
         <Link href="/">
@@ -174,7 +174,7 @@ async function CityJobsList({ city, page }: { city: string; page: number }) {
         <ServerPagination data={paginationData} basePath={`/jobs/city/${city}`} />
       </div>
       
-      <div className="mt-8 text-center text-sm text-gray-600">
+      <div className="mt-8 text-center text-sm text-gray-600 dark:text-gray-400">
         <p>
           Found {jobs.length} SEO job{jobs.length !== 1 ? 's' : ''} in {decodedCity}
         </p>
@@ -205,7 +205,7 @@ export default async function CityJobsPage({ params, searchParams }: CityJobsPag
     <div className="container mx-auto py-8 px-4">
       <LocationInitializer city={decodedCity} />
       <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800">
+        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ArrowLeft className="h-4 w-4" />
           Back to All SEO Jobs
         </Link>
@@ -213,10 +213,10 @@ export default async function CityJobsPage({ params, searchParams }: CityJobsPag
       
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <MapPin className="h-6 w-6 text-gray-600" />
+          <MapPin className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           <h1 className="text-3xl font-bold">SEO Jobs in {decodedCity}</h1>
         </div>
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-400">
           Discover SEO and tech job opportunities in {decodedCity}
         </p>
       </div>

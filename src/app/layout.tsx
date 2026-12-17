@@ -51,6 +51,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('ui-theme');var d=t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.add(d?'dark':'light');if(d)r.classList.add('cc--darkmode');r.style.colorScheme=d?'dark':'light'}catch(e){}})()`
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -58,8 +60,10 @@ export default async function RootLayout({
 }>) {
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Apply the saved/system theme before first paint, so pages never flash light-then-dark */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* Consent Mode v2 — must run before the GA script loads */}
         <Script id="consent-default" strategy="beforeInteractive">
           {`

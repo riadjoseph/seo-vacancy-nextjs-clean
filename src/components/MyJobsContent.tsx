@@ -71,11 +71,11 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
     return (
       <div className="text-center py-12">
         <div className="mb-6">
-          <div className="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto w-24 h-24 bg-gray-100 dark:bg-muted rounded-full flex items-center justify-center mb-4">
             <Plus className="w-8 h-8 text-gray-400" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No job postings yet</h3>
-          <p className="text-gray-600">Get started by posting your first job opportunity</p>
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">No job postings yet</h3>
+          <p className="text-gray-600 dark:text-gray-400">Get started by posting your first job opportunity</p>
         </div>
         <Link href="/post-job">
           <Button className="inline-flex items-center gap-2">
@@ -90,7 +90,7 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <p className="text-gray-600">{jobs.length} job posting{jobs.length !== 1 ? 's' : ''}</p>
+        <p className="text-gray-600 dark:text-gray-400">{jobs.length} job posting{jobs.length !== 1 ? 's' : ''}</p>
         <Link href="/post-job">
           <Button className="inline-flex items-center gap-2">
             <Plus className="w-4 h-4" />
@@ -121,7 +121,7 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
                       {job.featured && <Badge variant="secondary">Featured</Badge>}
                       {isExpired(job.expires_at) && <Badge variant="destructive">Expired</Badge>}
                     </div>
-                    <div className="flex items-center text-sm text-gray-600 gap-4">
+                    <div className="flex items-center text-sm text-gray-600 dark:text-gray-400 gap-4">
                       <span className="font-medium">{job.company_name}</span>
                     {job.city && (
                       <span className="flex items-center gap-1">
@@ -140,7 +140,7 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
                     )}
                     {job.tags?.slice(0, 3).map((tag) => (
                       <Link key={tag} href={`/jobs/tag/${createTagSlug(tag)}`}>
-                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 hover:text-blue-800 cursor-pointer transition-colors">
+                        <Badge variant="outline" className="text-xs bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/40 hover:text-blue-800 dark:hover:text-blue-300 cursor-pointer transition-colors">
                           {tag}
                         </Badge>
                       </Link>
@@ -175,7 +175,7 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="flex items-center gap-1 text-red-600 hover:text-red-700"
+                    className="flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400"
                     onClick={() => handleDeleteJob(job.id)}
                     disabled={loading === job.id}
                   >
