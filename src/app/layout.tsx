@@ -64,6 +64,9 @@ export default async function RootLayout({
       <head>
         {/* Apply the saved/system theme before first paint, so pages never flash light-then-dark */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Agent discovery: ARD catalog (Lighthouse reads rel="ai-catalog"; ARD 1.0 also defines rel="ard") */}
+        <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />
+        <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json" />
         {/* Consent Mode v2 — must run before the GA script loads */}
         <Script id="consent-default" strategy="beforeInteractive">
           {`

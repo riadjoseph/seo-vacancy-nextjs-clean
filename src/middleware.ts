@@ -118,6 +118,7 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
     else if (pathname === '/openapi.json') content_type = 'openapi'
+    else if (pathname === '/.well-known/ai-catalog.json' || pathname === '/.well-known/ard.json') content_type = 'ard'
     else if (pathname.endsWith('.md')) content_type = 'markdown'
     else if (pathname === '/llms.txt' || pathname === '/llms.md') content_type = 'llms_txt'
     else if (pathname === '/robots.txt') content_type = 'robots_txt'

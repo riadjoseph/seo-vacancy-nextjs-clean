@@ -1,0 +1,44 @@
+// Agentic Resource Discovery (ARD) manifest, served at /.well-known/ai-catalog.json
+// and /.well-known/ard.json. Spec: https://agenticresourcediscovery.org/spec/
+// llms.txt is not listed: ARD expects text/markdown entries to be agent skills, and
+// llms.txt is found at its own well-known path anyway.
+import { BASE_URL, SITE_NAME } from '@/lib/jobs-api'
+
+export const ARD_CONTENT_TYPE = 'application/ai-catalog+json'
+
+export function buildArdManifest() {
+  const tags = ['jobs', 'seo', 'geo', 'europe', 'careers']
+  return {
+    specVersion: '1.0',
+    host: { displayName: SITE_NAME, url: BASE_URL },
+    entries: [
+      {
+        identifier: 'urn:air:seo-vacancy.eu:mcp:jobs',
+        displayName: `${SITE_NAME} MCP server`,
+        type: 'application/mcp-server-card+json',
+        url: `${BASE_URL}/.well-known/mcp/server-card.json`,
+        description:
+          'Read-only MCP server (Streamable HTTP, no auth) to search current SEO, GEO and organic-growth jobs in Europe by keyword, city, specialisation and posting date.',
+        tags,
+        capabilities: ['search_jobs', 'get_job', 'list_cities', 'list_tags'],
+        representativeQueries: [
+          'find technical SEO jobs in Berlin posted in the last two weeks',
+          'which European cities have the most open SEO roles',
+          'show GEO and AI search jobs in London',
+        ],
+      },
+      {
+        identifier: 'urn:air:seo-vacancy.eu:api:jobs',
+        displayName: `${SITE_NAME} job search API`,
+        type: 'application/vnd.oai.openapi+json',
+        url: `${BASE_URL}/openapi.json`,
+        description: 'OpenAPI 3.1 description of the public, read-only JSON API for SEO and GEO jobs in Europe.',
+        tags,
+        representativeQueries: [
+          'search SEO job listings in Europe with a JSON API',
+          'get salary and details for an SEO manager job in Paris',
+        ],
+      },
+    ],
+  }
+}
