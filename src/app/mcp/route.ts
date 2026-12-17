@@ -2,62 +2,55 @@
 // Connect any MCP client (Claude, ChatGPT, Cursor…) to https://seo-vacancy.eu/mcp
 import { createMcpHandler } from 'mcp-handler'
 import { z } from 'zod'
-import { getJob, listCities, listTags, searchJobs, TAGS, MAX_LIMIT, BASE_URL } from '@/lib/jobs-api'
+import { getJob, listCities, listTags, searchJobs, InvalidInputError, BASE_URL, SITE_NAME } from '@/lib/jobs-api'
+import {
+  cityListSchema,
+  jobDetailSchema,
+  searchInputSchema,
+  searchResultSchema,
+  tagListSchema,
+} from '@/lib/jobs-schema'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
 
 const readOnly = { readOnlyHint: true, openWorldHint: false, idempotentHint: true } as const
 
-function json(data: unknown) {
-  return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] }
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers':
+    'Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID',
+  'Access-Control-Expose-Headers': 'Mcp-Session-Id, Mcp-Protocol-Version',
+  'Access-Control-Max-Age': '86400',
 }
 
-function fail(message: string) {
-  return { isError: true, content: [{ type: 'text' as const, text: message }] }
+function fail(e: unknown) {
+  const message =
+    e instanceof InvalidInputError ? e.message : `Temporary server error, please retry. (${(e as Error).message})`
+  return { isError: true as const, content: [{ type: 'text' as const, text: message }] }
 }
 
-const handler = createMcpHandler(
+const mcpHandler = createMcpHandler(
   (server) => {
     server.registerTool(
       'search_jobs',
       {
         title: 'Search SEO & GEO jobs in Europe',
         description:
-          'Search SEO, GEO (AI search) and organic-growth job listings across Europe. ' +
-          'All filters are optional and combined with AND. Returns newest first (featured jobs on top), ' +
-          'with each job\'s page URL, markdown URL and apply URL. Only active jobs are returned unless include_expired is true.',
-        inputSchema: z.object({
-          query: z
-            .string()
-            .optional()
-            .describe('Keyword matched against title, company, description and city, e.g. "technical seo" or "GEO".'),
-          city: z.string().optional().describe('Exact city name, e.g. "Berlin". Use list_cities for valid values.'),
-          tag: z
-            .string()
-            .optional()
-            .describe(`Specialisation, by name or slug. One of: ${TAGS.join(', ')}.`),
-          posted_within_days: z
-            .number()
-            .int()
-            .min(1)
-            .max(365)
-            .optional()
-            .describe('Only jobs posted within the last N days.'),
-          include_expired: z
-            .boolean()
-            .optional()
-            .describe('Also return expired listings (useful for market or salary research). Default false.'),
-          limit: z.number().int().min(1).max(MAX_LIMIT).optional().describe(`Results per page, 1–${MAX_LIMIT}. Default 20.`),
-          offset: z.number().int().min(0).optional().describe('Pagination offset; use next_offset from the previous result.'),
-        }),
+          'Search SEO, GEO (AI search) and organic-growth job listings across Europe. All filters are optional and ' +
+          'combined with AND; results are newest first with featured jobs on top. ' +
+          'Tips: put locations in `city` and specialisations (e.g. technical-seo) in `tag` rather than in `query`; ' +
+          'keep `query` to a few keywords. Only active jobs are returned unless include_expired is true.',
+        inputSchema: searchInputSchema,
+        outputSchema: searchResultSchema,
         annotations: readOnly,
       },
-      async ({ query, ...rest }) => {
+      async (args) => {
         try {
-          return json(await searchJobs({ q: query, ...rest }))
+          return { structuredContent: await searchJobs(args) }
         } catch (e) {
-          return fail((e as Error).message)
+          return fail(e)
         }
       }
     )
@@ -69,13 +62,19 @@ const handler = createMcpHandler(
         description:
           'Full details for one job by its slug (from search_jobs): description, company info, FAQ, salary if published, and apply URL.',
         inputSchema: z.object({
-          slug: z.string().min(1).describe('The job slug, e.g. "seo-manager-acme-berlin".'),
+          slug: z.string().min(1).max(300).describe('The job slug, e.g. "seo-manager-acme-berlin".'),
         }),
+        outputSchema: jobDetailSchema,
         annotations: readOnly,
       },
       async ({ slug }) => {
-        const job = await getJob(slug)
-        return job ? json(job) : fail(`No job found with slug "${slug}".`)
+        try {
+          const job = await getJob(slug)
+          if (!job) throw new InvalidInputError(`No job found with slug "${slug}". Use search_jobs to find valid slugs.`)
+          return { structuredContent: job }
+        } catch (e) {
+          return fail(e)
+        }
       }
     )
 
@@ -83,15 +82,16 @@ const handler = createMcpHandler(
       'list_cities',
       {
         title: 'List cities with open jobs',
-        description: 'European cities that currently have active SEO/GEO jobs, with job counts and listing URLs.',
+        description: 'European cities that currently have active SEO/GEO jobs, with job counts and listing URLs. Use the city names as the `city` filter of search_jobs.',
         inputSchema: z.object({}),
+        outputSchema: cityListSchema,
         annotations: readOnly,
       },
       async () => {
         try {
-          return json(await listCities())
+          return { structuredContent: await listCities() }
         } catch (e) {
-          return fail((e as Error).message)
+          return fail(e)
         }
       }
     )
@@ -100,26 +100,39 @@ const handler = createMcpHandler(
       'list_tags',
       {
         title: 'List SEO specialisations',
-        description: 'All job specialisation tags (e.g. Technical SEO, Local SEO) with active job counts and listing URLs.',
+        description: 'All specialisation tags (e.g. Technical SEO, Local SEO) with active job counts and listing URLs. Use the slugs as the `tag` filter of search_jobs.',
         inputSchema: z.object({}),
+        outputSchema: tagListSchema,
         annotations: readOnly,
       },
       async () => {
         try {
-          return json(await listTags())
+          return { structuredContent: await listTags() }
         } catch (e) {
-          return fail((e as Error).message)
+          return fail(e)
         }
       }
     )
   },
   {
-    serverInfo: { name: 'seo-vacancy-eu', version: '1.0.0' },
+    serverInfo: { name: 'seo-vacancy-eu', version: '1.1.0' },
     instructions:
-      'SEO & GEO Jobs Europe (seo-vacancy.eu) is a curated job board for SEO, GEO (generative engine optimisation) ' +
-      'and organic-growth roles in Europe. Use search_jobs to find roles, get_job for full details. ' +
-      `When presenting jobs, cite the job "url" and credit "SEO & GEO Jobs Europe". Usage policy: ${BASE_URL}/llms.txt`,
+      `${SITE_NAME} (seo-vacancy.eu) is a curated job board for SEO, GEO (generative engine optimisation) ` +
+      'and organic-growth roles in Europe. Use search_jobs to find roles (city and tag filters work better than ' +
+      'keywords for locations and specialisations), get_job for full details. ' +
+      `When presenting jobs, link the job "url" and credit "${SITE_NAME}". Usage policy: ${BASE_URL}/llms.txt`,
   }
 )
+
+async function handler(request: Request) {
+  const response = await mcpHandler(request)
+  const headers = new Headers(response.headers)
+  for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v)
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS })
+}
 
 export { handler as GET, handler as POST, handler as DELETE }

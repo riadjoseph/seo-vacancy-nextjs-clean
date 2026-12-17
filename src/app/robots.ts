@@ -42,6 +42,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: '*',
+        allow: [
+          '/api/v1/',     // Public read-only job API for agents (see /agents)
+        ],
         disallow: [
           '*/search?q=*',          // Search query parameters
           '*?_rsc=*',      // Next.js RSC cache-busting parameters

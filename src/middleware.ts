@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, type NextFetchEvent } from 'next/server'
 
 // Bot detection regex — comprehensive list from OpenAI docs, SEJ, Cloudflare, Momentic.
 // Full classification (name, vendor, priority) happens server-side in log.php.
@@ -42,8 +42,8 @@ const BOT_UA_REGEX = new RegExp([
 const BOT_LOG_URL = process.env.BOT_LOG_URL || ''
 const BOT_LOG_KEY = process.env.BOT_LOG_KEY || ''
 
-/** Fire-and-forget bot hit log to PHP backend */
-function logBotHit(req: NextRequest, content_type: string) {
+/** Bot hit log to PHP backend; the promise is handed to waitUntil so the edge runtime doesn't drop it */
+function logBotHit(req: NextRequest, event: NextFetchEvent, content_type: string) {
   const ua = req.headers.get('user-agent') || ''
   const payload = {
     user_agent: ua,
@@ -64,7 +64,7 @@ function logBotHit(req: NextRequest, content_type: string) {
     accept_encoding: req.headers.get('accept-encoding') || '',
   }
 
-  fetch(BOT_LOG_URL, {
+  const send = fetch(BOT_LOG_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -74,9 +74,10 @@ function logBotHit(req: NextRequest, content_type: string) {
   }).catch(() => {
     // Silently ignore logging failures — never block the response
   })
+  event.waitUntil(send)
 }
 
-export function middleware(req: NextRequest) {
+export function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl
 
   // Skip APIs, Next internals, and favicon — always bypass
@@ -98,7 +99,7 @@ export function middleware(req: NextRequest) {
         let content_type = 'image'
         if (pathname === '/img/t/m.gif') content_type = 'probe_mobile'
         else if (pathname === '/img/t/d.gif') content_type = 'probe_desktop'
-        logBotHit(req, content_type)
+        logBotHit(req, event, content_type)
       }
     }
     return NextResponse.next()
@@ -111,7 +112,8 @@ export function middleware(req: NextRequest) {
 
   // --- Bot logging (fire-and-forget) ---
   const ua = req.headers.get('user-agent') || ''
-  if (BOT_LOG_URL && BOT_UA_REGEX.test(ua)) {
+  // Every /mcp request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…)
+  if (BOT_LOG_URL && ((pathname === '/mcp' && req.method !== 'OPTIONS') || BOT_UA_REGEX.test(ua))) {
     // Classify content type for response size estimation
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
@@ -122,7 +124,7 @@ export function middleware(req: NextRequest) {
     else if (pathname === '/sitemap.txt') content_type = 'sitemap_txt'
     else if (pathname.endsWith('.xml') || pathname.startsWith('/feed')) content_type = 'xml_feed'
 
-    logBotHit(req, content_type)
+    logBotHit(req, event, content_type)
   }
 
   // For sitemaps, robots, and feeds: use simple Vary header only

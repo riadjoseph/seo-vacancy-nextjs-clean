@@ -1,36 +1,43 @@
-import { searchJobs } from '@/lib/jobs-api'
+import { searchJobs, InvalidInputError } from '@/lib/jobs-api'
+import { searchInputSchema } from '@/lib/jobs-schema'
 import { apiError, apiJson } from '../_shared'
 
 export { OPTIONS } from '../_shared'
 
-function intParam(value: string | null): number | undefined {
+function num(value: string | null): number | undefined {
+  return value === null || value === '' ? undefined : Number(value)
+}
+
+function bool(value: string | null): boolean | undefined | string {
   if (value === null || value === '') return undefined
-  const n = Number(value)
-  return Number.isInteger(n) ? n : NaN
+  if (value === 'true' || value === '1') return true
+  if (value === 'false' || value === '0') return false
+  return value // fails validation with a clear message
 }
 
 export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams
-  const limit = intParam(sp.get('limit'))
-  const offset = intParam(sp.get('offset'))
-  const days = intParam(sp.get('posted_within_days'))
-  if ([limit, offset, days].some((n) => Number.isNaN(n))) {
-    return apiError('limit, offset and posted_within_days must be integers', 400)
+  const parsed = searchInputSchema.safeParse({
+    query: sp.get('q') ?? sp.get('query') ?? undefined,
+    city: sp.get('city') ?? undefined,
+    tag: sp.get('tag') ?? undefined,
+    posted_within_days: num(sp.get('posted_within_days')),
+    include_expired: bool(sp.get('include_expired')),
+    limit: num(sp.get('limit')),
+    offset: num(sp.get('offset')),
+  })
+  if (!parsed.success) {
+    const message = parsed.error.issues
+      .map((i) => `${i.path.join('.') === 'query' ? 'q' : i.path.join('.')}: ${i.message}`)
+      .join('; ')
+    return apiError(message, 400)
   }
 
   try {
-    const result = await searchJobs({
-      q: sp.get('q') ?? undefined,
-      city: sp.get('city') ?? undefined,
-      tag: sp.get('tag') ?? undefined,
-      posted_within_days: days,
-      include_expired: sp.get('include_expired') === 'true',
-      limit,
-      offset,
-    })
-    return apiJson(result)
+    return apiJson(await searchJobs(parsed.data))
   } catch (e) {
-    const message = (e as Error).message
-    return apiError(message, message.startsWith('Unknown tag') ? 400 : 500)
+    if (e instanceof InvalidInputError) return apiError(e.message, 400)
+    console.error('GET /api/v1/jobs', e)
+    return apiError('Temporary server error, please retry.', 500)
   }
 }

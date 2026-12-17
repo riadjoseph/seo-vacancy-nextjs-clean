@@ -75,7 +75,7 @@ export default function AgentsPage() {
           <CardContent className="space-y-3">
             <Code>{MCP_URL}</Code>
             <p className="text-gray-700 dark:text-gray-300">
-              Streamable HTTP, read-only, no authentication. Works with any client that supports remote MCP servers.
+              Streamable HTTP, read-only, no authentication. Every tool declares an output schema and returns structured JSON, so automated workflows can rely on the fields. Works with any client that supports remote MCP servers.
             </p>
           </CardContent>
         </Card>
@@ -95,8 +95,8 @@ export default function AgentsPage() {
             <div>
               <h3 className="font-semibold mb-1">ChatGPT</h3>
               <p>
-                Settings → Apps &amp; Connectors → turn on developer mode, then <em>Create</em> a connector with the URL above
-                and no authentication.
+                Settings → Plugins (formerly Apps &amp; Connectors) → add a custom MCP server with the URL above and no
+                authentication. On some plans you first need to turn on Developer Mode under Advanced settings.
               </p>
             </div>
             <div>
@@ -104,7 +104,17 @@ export default function AgentsPage() {
               <Code>{`claude mcp add --transport http seo-jobs-europe ${MCP_URL}`}</Code>
             </div>
             <div>
-              <h3 className="font-semibold mb-1">Cursor, VS Code &amp; other clients</h3>
+              <h3 className="font-semibold mb-1">VS Code</h3>
+              <p className="mb-1">
+                Add to <code>.vscode/mcp.json</code> (or run <em>MCP: Add Server</em> from the command palette):
+              </p>
+              <Code>{`{\n  "servers": {\n    "seo-jobs-europe": { "type": "http", "url": "${MCP_URL}" }\n  }\n}`}</Code>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-1">Cursor, Windsurf &amp; other clients</h3>
+              <p className="mb-1">
+                Add to <code>mcp.json</code> (Cursor: <code>~/.cursor/mcp.json</code>):
+              </p>
               <Code>{`{\n  "mcpServers": {\n    "seo-jobs-europe": { "url": "${MCP_URL}" }\n  }\n}`}</Code>
             </div>
           </CardContent>
@@ -145,17 +155,21 @@ export default function AgentsPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-gray-700 dark:text-gray-300">
             <p>
-              For agents and scripts that don&apos;t use MCP. It is read-only, needs no key, and allows CORS. The full spec is at{' '}
+              For agents and scripts that don&apos;t use MCP. It is read-only, needs no key, allows CORS, and returns the
+              same fields as the MCP tools. The full spec is at{' '}
               <a href="/openapi.json" className="text-blue-600 hover:text-blue-800 underline">/openapi.json</a>{' '}
               (OpenAPI 3.1).
             </p>
-            <Code>{`GET ${BASE_URL}/api/v1/jobs?q=technical+seo&city=Berlin&posted_within_days=14
+            <Code>{`GET ${BASE_URL}/api/v1/jobs?tag=technical-seo&city=Berlin&posted_within_days=14
+GET ${BASE_URL}/api/v1/jobs?q=manager+shopify&include_expired=true
 GET ${BASE_URL}/api/v1/jobs/{slug}
 GET ${BASE_URL}/api/v1/cities
 GET ${BASE_URL}/api/v1/tags`}</Code>
             <p>
               Search parameters: <code>q</code>, <code>city</code>, <code>tag</code>, <code>posted_within_days</code>,{' '}
-              <code>include_expired</code>, <code>limit</code> (max 50), <code>offset</code>. Each job page also has a
+              <code>include_expired</code>, <code>limit</code> (max 50), <code>offset</code>. Put locations in{' '}
+              <code>city</code> and specialisations in <code>tag</code> (slugs from <code>/api/v1/tags</code>, e.g.{' '}
+              <code>technical-seo</code>); every word of <code>q</code> must appear in the job. Each active job also has a
               markdown version at <code>/job/&#123;slug&#125;/job.md</code>.
             </p>
           </CardContent>

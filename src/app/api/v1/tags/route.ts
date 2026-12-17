@@ -5,8 +5,9 @@ export { OPTIONS } from '../_shared'
 
 export async function GET() {
   try {
-    return apiJson({ tags: await listTags() })
+    return apiJson(await listTags())
   } catch (e) {
-    return apiError((e as Error).message, 500)
+    console.error('GET /api/v1/tags', e)
+    return apiError('Temporary server error, please retry.', 500)
   }
 }
