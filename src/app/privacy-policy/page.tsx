@@ -125,6 +125,43 @@ export default function PrivacyPolicyPage() {
           </CardContent>
         </Card>
 
+        {/* AI Agents & API */}
+        <Card id="ai-agents">
+          <CardHeader>
+            <h2 className="text-2xl font-bold">AI Agents, MCP Server &amp; API</h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-gray-700 leading-relaxed">
+              We offer a read-only <a href="/agents" className="text-blue-600 hover:text-blue-800 underline">MCP server and
+              JSON API</a> that let AI assistants such as Claude or ChatGPT search our public job listings. They need no
+              account or login, and they only return public job data.
+            </p>
+            <div className="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-400">
+              <h3 className="font-semibold text-gray-800 mb-2">What we log</h3>
+              <p className="text-gray-700 leading-relaxed mb-3">
+                When an AI assistant uses our MCP server, or when a crawler or bot visits the site, we record technical
+                request details for traffic analytics and abuse prevention:
+              </p>
+              <ul className="list-disc list-inside text-gray-700 space-y-2 mb-3">
+                <li>The page or endpoint requested, and the time of the request</li>
+                <li>The client&apos;s user agent and related browser headers</li>
+                <li>The IP address and the country derived from it</li>
+              </ul>
+              <h3 className="font-semibold text-gray-800 mb-2">What we don&apos;t collect</h3>
+              <ul className="list-disc list-inside text-gray-700 space-y-2 mb-3">
+                <li>The contents of your conversation with your AI assistant</li>
+                <li>The search terms or other tool arguments your assistant sends</li>
+                <li>Any account, name or email address (the connector has no login)</li>
+              </ul>
+              <p className="text-gray-700 leading-relaxed">
+                We use these logs only to understand how AI assistants and bots use the site and to detect abuse. We do not
+                sell or share them. Your AI assistant&apos;s provider handles your conversations under its own privacy
+                policy.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Changes to Policy */}
         <Card>
           <CardHeader>
@@ -140,7 +177,7 @@ export default function PrivacyPolicyPage() {
 
         {/* Last Updated */}
         <div className="text-center text-sm text-gray-500 pt-6 border-t">
-          <p>Last updated: August 31, 2025</p>
+          <p>Last updated: December 18, 2026</p>
         </div>
       </div>
     </div>
