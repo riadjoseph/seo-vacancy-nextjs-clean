@@ -104,7 +104,7 @@ export async function GET(
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>SEO Vacancy - ${escapeXml(displayCity)} - Latest SEO Jobs</title>
+    <title>SEO &amp; GEO Jobs Europe - ${escapeXml(displayCity)} - Latest SEO Jobs</title>
     <description>Latest SEO job opportunities in ${escapeXml(displayCity)}</description>
     <link>${baseUrl}/jobs/city/${city}</link>
     <atom:link href="${baseUrl}/feed/city/${city}" rel="self" type="application/rss+xml"/>
@@ -114,7 +114,7 @@ export async function GET(
     <ttl>1440</ttl>
     <image>
       <url>${baseUrl}/favicon.ico</url>
-      <title>SEO Vacancy - ${escapeXml(displayCity)}</title>
+      <title>SEO &amp; GEO Jobs Europe - ${escapeXml(displayCity)}</title>
       <link>${baseUrl}/jobs/city/${city}</link>
     </image>
 ${rssItems}

@@ -3,8 +3,24 @@
   "name": "eu.seo-vacancy/jobs",
   "title": "SEO & GEO Jobs Europe",
   "description": "Search live SEO, GEO and organic-growth jobs across Europe by keyword, city and specialisation.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "websiteUrl": "https://seo-vacancy.eu/agents",
+  "icons": [
+    {
+      "src": "https://seo-vacancy.eu/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://seo-vacancy.eu/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/riadjoseph/seo-vacancy-nextjs-clean",
     "source": "github"
