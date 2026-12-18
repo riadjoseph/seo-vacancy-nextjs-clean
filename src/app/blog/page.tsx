@@ -32,6 +32,15 @@ export default function BlogIndexPage() {
         )
       })()}
       <h1 className="text-3xl font-bold mb-6">Blog</h1>
+      <aside className="mb-6 rounded-lg border-l-4 border-blue-400 bg-blue-50 dark:bg-blue-950/40 p-4">
+        <p className="text-gray-700 dark:text-gray-300">
+          <strong>New:</strong> search our SEO &amp; GEO jobs from your AI assistant. Connect Claude, ChatGPT, Cursor or
+          VS Code to our free MCP server and API.{' '}
+          <Link href="/agents" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">
+            See how to connect
+          </Link>
+        </p>
+      </aside>
       <div className="space-y-4">
         {posts.map(post => (
           <Card key={post.slug}>
