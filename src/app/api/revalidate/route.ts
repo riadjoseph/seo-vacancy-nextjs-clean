@@ -14,6 +14,12 @@ type JobRecord = {
   company_name?: string | null
   city?: string | null
   tags?: string[] | null
+  status?: string | null
+}
+
+// Rows without a status (before the migration) count as published.
+function isPublic(record?: JobRecord | null): boolean {
+  return !!record && (record.status == null || record.status === 'published')
 }
 
 type SupabaseWebhookPayload = {
@@ -26,7 +32,10 @@ const SUPPORTED_EVENTS = new Set(['INSERT', 'UPDATE', 'DELETE'])
 
 export async function POST(request: NextRequest) {
   try {
-    const secret = request.nextUrl.searchParams.get('secret')
+    // Header preferred; query param kept until the Supabase trigger is updated.
+    const secret =
+      request.headers.get('x-revalidate-secret') ??
+      request.nextUrl.searchParams.get('secret')
     const expectedSecret = process.env.REVALIDATION_SECRET
 
     if (!expectedSecret) {
@@ -50,6 +59,11 @@ export async function POST(request: NextRequest) {
         { message: `Unsupported event type: ${payload.type}` },
         { status: 400 }
       )
+    }
+
+    // Jobs pending review (or rejected) are not public: nothing to refresh or index.
+    if (!isPublic(payload.record) && !isPublic(payload.old_record)) {
+      return NextResponse.json({ revalidated: false, reason: 'not public', event: payload.type })
     }
 
     const paths = collectPaths(payload)
@@ -161,7 +175,9 @@ async function submitToSearchEngines(payload: SupabaseWebhookPayload): Promise<v
   const urls = collectUrlsForIndexing(payload)
   if (urls.length === 0) return
 
-  const notificationType: IndexingNotificationType = payload.type === 'DELETE' ? 'URL_DELETED' : 'URL_UPDATED'
+  // Deleted, or no longer public (e.g. rejected) → tell search engines it's gone.
+  const notificationType: IndexingNotificationType =
+    payload.type !== 'DELETE' && isPublic(payload.record) ? 'URL_UPDATED' : 'URL_DELETED'
 
   // Submit to both services in parallel
   await Promise.allSettled([
