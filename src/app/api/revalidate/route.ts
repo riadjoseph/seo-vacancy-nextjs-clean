@@ -32,10 +32,8 @@ const SUPPORTED_EVENTS = new Set(['INSERT', 'UPDATE', 'DELETE'])
 
 export async function POST(request: NextRequest) {
   try {
-    // Header preferred; query param kept until the Supabase trigger is updated.
-    const secret =
-      request.headers.get('x-revalidate-secret') ??
-      request.nextUrl.searchParams.get('secret')
+    // Sent by the Supabase REVALIDATION trigger as a header (never in the URL).
+    const secret = request.headers.get('x-revalidate-secret')
     const expectedSecret = process.env.REVALIDATION_SECRET
 
     if (!expectedSecret) {
