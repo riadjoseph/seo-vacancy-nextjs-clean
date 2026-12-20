@@ -56,6 +56,7 @@ export type Database = {
           salary_min: number | null
           slug: string | null
           start_date: string | null
+          status: string
           tags: Database["public"]["Enums"]["seo_specialization"][] | null
           teaser: string | null
           title: string
@@ -86,6 +87,7 @@ export type Database = {
           salary_min?: number | null
           slug?: string | null
           start_date?: string | null
+          status?: string
           tags?: Database["public"]["Enums"]["seo_specialization"][] | null
           teaser?: string | null
           title: string
@@ -116,6 +118,7 @@ export type Database = {
           salary_min?: number | null
           slug?: string | null
           start_date?: string | null
+          status?: string
           tags?: Database["public"]["Enums"]["seo_specialization"][] | null
           teaser?: string | null
           title?: string

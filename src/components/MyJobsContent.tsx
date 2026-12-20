@@ -22,6 +22,8 @@ interface Job {
   expires_at: string
   featured: boolean | null
   tags: string[] | null
+  slug: string | null
+  status: string
 }
 
 interface MyJobsContentProps {
@@ -120,6 +122,10 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
                       <CardTitle className="text-lg">{job.title}</CardTitle>
                       {job.featured && <Badge variant="secondary">Featured</Badge>}
                       {isExpired(job.expires_at) && <Badge variant="destructive">Expired</Badge>}
+                      {job.status === 'pending_review' && (
+                        <Badge variant="outline" className="border-amber-400 text-amber-700 dark:text-amber-300">Pending review</Badge>
+                      )}
+                      {job.status === 'rejected' && <Badge variant="destructive">Not approved</Badge>}
                     </div>
                     <div className="flex items-center text-sm text-gray-600 dark:text-gray-400 gap-4">
                       <span className="font-medium">{job.company_name}</span>
@@ -155,12 +161,14 @@ export function MyJobsContent({ jobs: initialJobs }: MyJobsContentProps) {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                  <Link href={`/job/${createJobSlug(job.title, job.company_name, job.city)}`}>
-                    <Button variant="outline" size="sm" className="flex items-center gap-1">
-                      <Eye className="w-3 h-3" />
-                      View
-                    </Button>
-                  </Link>
+                  {job.status === 'published' && (
+                    <Link href={`/job/${job.slug || createJobSlug(job.title, job.company_name, job.city)}`}>
+                      <Button variant="outline" size="sm" className="flex items-center gap-1">
+                        <Eye className="w-3 h-3" />
+                        View
+                      </Button>
+                    </Link>
+                  )}
                   
                   <Button 
                     variant="outline" 

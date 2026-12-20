@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { updateJobAction } from '@/app/actions/jobs'
+import { toPostingInput, toFormErrors } from '@/utils/jobFormPayload'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/hooks/use-toast'
@@ -12,9 +13,8 @@ import { JobSalary } from '@/components/job-post/JobSalary'
 import { JobDates } from '@/components/job-post/JobDates'
 import { JobFeatured } from '@/components/job-post/JobFeatured'
 import { validateJobForm } from '@/utils/jobValidation'
-import { createJobSlug } from '@/utils/jobUtils'
 import type { SeoSpecialization } from '@/data/types'
-import { addDays, format } from 'date-fns'
+import { format } from 'date-fns'
 import type { Tables } from '@/lib/supabase/types'
 
 interface FormData {
@@ -76,7 +76,6 @@ export function EditJobForm({ job }: EditJobFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
-  const supabase = createClient()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -151,79 +150,24 @@ export function EditJobForm({ job }: EditJobFormProps) {
     setIsSubmitting(true)
 
     try {
-      // Verify user is still authenticated
-      const { data: { user } } = await supabase.auth.getUser()
+      // Only send dates when the user changed them: a new duration counts from today.
+      // The URL (slug), status and featured never change on edit (enforced by the database).
+      const datesChanged =
+        formData.start_date !== initialFormData.start_date || formData.duration !== initialFormData.duration
+      const input = toPostingInput(formData, { includeDates: datesChanged })
+      // The original start date is in the past and would fail validation: only send it if edited.
+      if (formData.start_date === initialFormData.start_date) delete input.start_date
+      const result = await updateJobAction(job.id, input)
 
-      if (!user) {
-        toast({
-          title: 'Authentication Error',
-          description: 'You must be logged in to update a job.',
-          variant: 'destructive',
-        })
-        router.push(`/auth/signin?redirect=/edit-job/${job.id}`)
-        return
-      }
-
-      // Double-check ownership before updating
-      const { data: existingJob } = await supabase
-        .from('jobs')
-        .select('user_id')
-        .eq('id', job.id)
-        .single()
-
-      if (!existingJob || existingJob.user_id !== user.id) {
-        toast({
-          title: 'Authorization Error',
-          description: 'You do not have permission to edit this job.',
-          variant: 'destructive',
-        })
-        return
-      }
-
-      // Calculate expiry date
-      const expiresAt = addDays(new Date(formData.start_date), parseInt(formData.duration))
-
-      // Generate slug for the job (regenerate in case title, company, or city changed)
-      const slug = createJobSlug(formData.title.trim(), formData.company_name.trim(), formData.city || 'remote')
-
-      const jobData = {
-        title: formData.title.trim(),
-        company_name: formData.company_name.trim(),
-        company_logo: formData.company_logo.trim() || null,
-        city: formData.city,
-        description: formData.description.trim(),
-        faq: formData.faq.trim() || null,
-        company_info: formData.company_info.trim() || null,
-        tags: formData.tags,
-        category: formData.category,
-        job_url: formData.job_url.trim(),
-        salary_min: formData.hide_salary ? null : parseInt(formData.salary_min) || null,
-        salary_max: formData.hide_salary ? null : parseInt(formData.salary_max) || null,
-        salary_currency: formData.hide_salary ? null : formData.salary_currency,
-        expires_at: expiresAt.toISOString(),
-        featured: formData.featured,
-        hide_salary: formData.hide_salary,
-        slug: slug,
-      }
-
-      const { error } = await supabase
-        .from('jobs')
-        .update(jobData)
-        .eq('id', job.id)
-        .eq('user_id', user.id) // Additional safety check in the query
-
-      if (error) {
-        console.error('Supabase error details:', {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-          fullError: error
-        })
-        console.error('Data sent:', jobData)
+      if (!result.ok) {
+        if (result.code === 'auth') {
+          router.push(`/auth/signin?redirect=/edit-job/${job.id}`)
+          return
+        }
+        if (result.fields) setErrors(toFormErrors(result.fields))
         toast({
           title: 'Error',
-          description: error.message || 'Failed to update job. Please try again.',
+          description: result.message,
           variant: 'destructive',
         })
         return

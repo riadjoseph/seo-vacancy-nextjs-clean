@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { createJobAction } from '@/app/actions/jobs'
+import { toPostingInput, toFormErrors } from '@/utils/jobFormPayload'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/hooks/use-toast'
@@ -12,9 +13,8 @@ import { JobSalary } from '@/components/job-post/JobSalary'
 import { JobDates } from '@/components/job-post/JobDates'
 import { JobFeatured } from '@/components/job-post/JobFeatured'
 import { validateJobForm } from '@/utils/jobValidation'
-import { createJobSlug } from '@/utils/jobUtils'
 import type { SeoSpecialization } from '@/data/types'
-import { addDays, format } from 'date-fns'
+import { format } from 'date-fns'
 
 interface FormData {
   title: string
@@ -62,7 +62,6 @@ export function PostJobForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
-  const supabase = createClient()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -137,78 +136,31 @@ export function PostJobForm() {
     setIsSubmitting(true)
 
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      
-      if (!user) {
-        toast({
-          title: 'Authentication Error',
-          description: 'You must be logged in to post a job.',
-          variant: 'destructive',
-        })
-        return
-      }
+      // Validated and saved on the server; featured/status are set there, not here.
+      const result = await createJobAction(toPostingInput(formData))
 
-      // Calculate expiry date
-      const expiresAt = addDays(new Date(formData.start_date), parseInt(formData.duration))
-
-      // Generate slug for the job
-      const slug = createJobSlug(formData.title.trim(), formData.company_name.trim(), formData.city || 'remote')
-
-      const jobData = {
-        title: formData.title.trim(),
-        company_name: formData.company_name.trim(),
-        company_logo: formData.company_logo.trim() || null,
-        city: formData.city,
-        description: formData.description.trim(),
-        faq: formData.faq.trim() || null,
-        company_info: formData.company_info.trim() || null,
-        tags: formData.tags, // This should work with seo_specialization[] type
-        category: formData.category,
-        job_url: formData.job_url.trim(),
-        salary_min: formData.hide_salary ? null : parseInt(formData.salary_min) || null,
-        salary_max: formData.hide_salary ? null : parseInt(formData.salary_max) || null,
-        salary_currency: formData.hide_salary ? null : formData.salary_currency,
-        expires_at: expiresAt.toISOString(),
-        featured: formData.featured,
-        user_id: user.id,
-        slug: slug,
-        // Remove unused fields that have defaults:
-        // rating: null, (has default)
-        // reviews: null, (has default 0)
-        // bookmarks: null, (has default 0)
-        // posted_date: null, (has default now())
-        // created_at: null, (has default now())
-        // start_date: null, (not used per your notes)
-        // location: null, (not used, city is used instead)
-      }
-
-      const { error } = await supabase
-        .from('jobs')
-        .insert([jobData])
-        .select()
-        .single()
-
-      if (error) {
-        console.error('Supabase error details:', {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-          fullError: error
-        })
-        console.error('Data sent:', jobData)
+      if (!result.ok) {
+        if (result.code === 'auth') {
+          router.push('/auth/signin?redirect=/post-job')
+          return
+        }
+        if (result.fields) setErrors(toFormErrors(result.fields))
         toast({
           title: 'Error',
-          description: error.message || 'Failed to post job. Please try again.',
+          description: result.message,
           variant: 'destructive',
         })
         return
       }
 
-      toast({
-        title: 'Success!',
-        description: 'Your job has been posted successfully.',
-      })
+      toast(
+        result.job.status === 'pending_review'
+          ? {
+              title: 'Thanks! Your job is in review',
+              description: 'First posts are checked by hand. It will go live once approved, usually within a day.',
+            }
+          : { title: 'Success!', description: 'Your job is live.' }
+      )
 
       // Redirect to my-jobs page
       router.push('/my-jobs')
