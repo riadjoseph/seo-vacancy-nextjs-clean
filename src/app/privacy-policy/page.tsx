@@ -4,13 +4,13 @@ import { ArrowLeft, Shield } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | WakeUpHappy - SEO Job Board',
-  description: 'Privacy Policy explaining how we collect, use, and protect your information when you visit WakeUpHappy.',
+  title: 'Privacy Policy | SEO & GEO Jobs Europe',
+  description: 'Privacy Policy explaining how we collect, use, and protect your information when you visit SEO & GEO Jobs Europe.',
   alternates: {
     canonical: '/privacy-policy',
   },
   openGraph: {
-    title: 'Privacy Policy | WakeUpHappy',
+    title: 'Privacy Policy | SEO & GEO Jobs Europe',
     description: 'Learn how we handle your data and protect your privacy.',
     type: 'website',
   },

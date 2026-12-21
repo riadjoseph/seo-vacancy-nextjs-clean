@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { MyJobsContent } from '@/components/MyJobsContent'
 
 export const metadata: Metadata = {
-  title: 'My Jobs - SEO Vacancy',
+  title: 'My Jobs | SEO & GEO Jobs Europe',
   description: 'Manage your job postings and applications',
   alternates: {
     canonical: '/my-jobs',

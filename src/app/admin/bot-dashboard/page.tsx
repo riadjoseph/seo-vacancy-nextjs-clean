@@ -3,7 +3,7 @@ import BotDashboard from '@/components/BotDashboard'
 import { Breadcrumbs, generateBreadcrumbSchema, type BreadcrumbItem } from '@/components/ui/breadcrumbs'
 
 export const metadata: Metadata = {
-  title: 'Bot Activity Dashboard | SEO Vacancy',
+  title: 'Bot Activity Dashboard | SEO & GEO Jobs Europe',
   description: 'Real-time tracking and analytics of AI bots, search engine crawlers, and automated visitors',
   robots: 'noindex, nofollow'
 }

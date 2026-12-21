@@ -26,7 +26,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://seo-vacancy.eu'),
-  title: "SEO & GEO Jobs in Europe | SEO & GEO Jobs Europe",
+  title: "SEO & GEO Jobs in Europe – Hand-Picked Daily",
   description: "Hand-picked SEO, GEO, AI search and martech jobs across Europe. Search by city and specialisation, or post a job for free.",
   icons: {
     icon: [

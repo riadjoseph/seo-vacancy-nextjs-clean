@@ -54,7 +54,8 @@ export function resolveTag(input: string): Tag | null {
 }
 
 /** Strip characters that have meaning in PostgREST filter syntax. */
-function sanitize(input: string): string {
+/** Strip characters that would change a PostgREST .or() filter. */
+export function sanitize(input: string): string {
   return input.replace(/[,()%*\\:"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100)
 }
 

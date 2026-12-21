@@ -6,13 +6,13 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = {
-  title: 'Contact Us | WakeUpHappy - SEO Job Board',
+  title: 'Contact Us | SEO & GEO Jobs Europe',
   description: 'Get in touch with us on X (Twitter) or LinkedIn. We\'d love to hear from you about job opportunities or feedback.',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
-    title: 'Contact Us | WakeUpHappy',
+    title: 'Contact Us | SEO & GEO Jobs Europe',
     description: 'Connect with us on social media for questions or feedback.',
     type: 'website',
   },

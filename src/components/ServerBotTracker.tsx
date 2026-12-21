@@ -39,7 +39,7 @@ export default function ServerBotTracker({
 
   const params = new URLSearchParams({
     url: page || 'https://seo-vacancy.eu',
-    title: title || 'SEO Vacancy',
+    title: title || 'SEO & GEO Jobs Europe',
     ref: referer || 'direct',
     res: '1920x1080',
     rt: '0',

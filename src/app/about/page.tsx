@@ -6,13 +6,13 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = {
-  title: 'About WakeUpHappy - No-BS Job Board for SEO Professionals | Europe',
+  title: 'About SEO & GEO Jobs Europe: a no-BS job board for SEO professionals',
   description: 'Seamless job posting without the clutter: no newsletters, no ads, no endless loops, just results. Support our mission by posting your SEO job here.',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
-    title: 'About WakeUpHappy - No-BS Job Board for SEO Professionals',
+    title: 'About SEO & GEO Jobs Europe: a no-BS job board for SEO professionals',
     description: 'Eliminate the distractions, we focus on the job opportunities that matter to you, only.',
     type: 'website',
   },
@@ -40,7 +40,7 @@ export default function AboutPage() {
       {/* Hero Section */}
       <div className="mb-12 text-center">
         <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-yellow-500 to-orange-500 bg-clip-text text-transparent ">
-          WakeUpHappy: A no-BS Job Board for SEO Professionals in Europe
+          SEO & GEO Jobs Europe: a no-BS job board for SEO professionals
         </h1>
         <p className="text-xl text-gray-600 dark:text-gray-400 max-w-4xl mx-auto leading-relaxed">
           Free job vacancy posting without the clutter: no ads, no newsletters, no spam, no endless loops, just results. 
@@ -62,7 +62,7 @@ export default function AboutPage() {
           </p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
             Tired of spam job boards, outdated job ads, fake job ads and newsletter subscriptions? So are we. 
-            We put together WakeUpHappy to test a couple of Technical SEO aspects (ask us), to cut through the noise and make SEO job searching a little more straightforward (and honest? 😇). 
+            We put together SEO & GEO Jobs Europe to test a couple of Technical SEO aspects (ask us), to cut through the noise and make SEO job searching a little more straightforward (and honest? 😇). 
             We are only for SEO and digital marketing professionals across Europe - no fluff, no gimmicks.
           </p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-sm bg-blue-50 dark:bg-blue-950/40 p-4 rounded-lg border-l-4 border-blue-400">
@@ -119,7 +119,7 @@ export default function AboutPage() {
         <CardContent className="space-y-4">
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
             Whether you&apos;re a Technical SEO Specialist, Content SEO Manager, Local SEO Expert, or Digital Marketing Professional, 
-            WakeUpHappy aggregates European companies seeking your expertise.
+            SEO & GEO Jobs Europe aggregates European companies seeking your expertise.
           </p>
           <div className="grid md:grid-cols-3 gap-4 mt-6">
             <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/40 rounded-lg">
@@ -158,7 +158,7 @@ export default function AboutPage() {
             <p className="text-gray-700 dark:text-gray-300 mb-4">
               Post your job completely free. No payment required, no trial periods, no catches.
             </p>
-            <Link href="/auth/magic-link">
+            <Link href="/post-job">
               <Button className="bg-green-600 hover:bg-green-700 text-white">
                 Post Your Job Free
               </Button>
@@ -176,7 +176,7 @@ export default function AboutPage() {
               Buy us a coffee to support this ad-free platform and get your role highlighted!
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/auth/magic-link">
+              <Link href="/post-job">
                 <Button variant="outline" className="border-gray-300 dark:border-gray-600">
                   Post Job First
                 </Button>
@@ -242,7 +242,7 @@ export default function AboutPage() {
               Browse SEO Jobs
             </Button>
           </Link>
-          <Link href="/auth/magic-link">
+          <Link href="/post-job">
             <Button size="lg" variant="outline" className="border-white text-orange-600 dark:text-orange-400 bg-white dark:bg-card hover:bg-orange-600 hover:text-white">
               Post a Job
             </Button>

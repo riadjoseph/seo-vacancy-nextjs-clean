@@ -34,7 +34,7 @@ export function AiAssistantsSection() {
             )}
           </h3>
           <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-            <li>&ldquo;Post this job ad on SEO Vacancy.&rdquo; Your assistant fills in the form and shows you a preview first.</li>
+            <li>&ldquo;Post this job ad on seo-vacancy.eu.&rdquo; Your assistant fills in the form and shows you a preview first.</li>
             <li>List, edit or close your listings by asking.</li>
             <li>Sign up with Google, LinkedIn or email when your assistant connects.</li>
           </ul>

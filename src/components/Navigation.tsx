@@ -88,7 +88,7 @@ export function Navigation() {
                   </>
                 ) : (
                   <>
-                    <Link href="/auth/magic-link">
+                    <Link href="/post-job">
                       <Button size="sm">
                         Post Job
                       </Button>
@@ -150,7 +150,7 @@ export function Navigation() {
                     </>
                   ) : (
                     <>
-                      <Link href="/auth/magic-link" onClick={closeMobileMenu}>
+                      <Link href="/post-job" onClick={closeMobileMenu}>
                         <Button className="w-full">
                           Post Job
                         </Button>

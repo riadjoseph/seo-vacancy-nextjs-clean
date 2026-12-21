@@ -63,7 +63,7 @@ interface BuyMeACoffeeWidgetProps {
 
 export function BuyMeACoffeeWidget({
   username = 'riadjoseph',
-  description = 'Support WakeUpHappy!',
+  description = 'Support SEO & GEO Jobs Europe!',
   message = '',
   color = '#5F7FFF',
   position = 'right',

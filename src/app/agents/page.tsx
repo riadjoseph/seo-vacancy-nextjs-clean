@@ -60,8 +60,8 @@ const employerFields = [
 ]
 
 const employerPrompts = [
-  'Post this job ad on SEO Vacancy: [paste the ad or a link to it].',
-  'List my jobs on SEO Vacancy.',
+  'Post this job ad on seo-vacancy.eu: [paste the ad or a link to it].',
+  'List my jobs on seo-vacancy.eu.',
   'Change the salary of my Berlin listing to €70–85k.',
   'Close my Technical SEO Lead listing, we have hired.',
 ]

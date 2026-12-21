@@ -4,14 +4,14 @@ import { ArrowLeft, FileText } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | WakeUpHappy - SEO Job Board',
-  description: 'Terms of Service outlining the rules, responsibilities, and acceptable use of WakeUpHappy.',
+  title: 'Terms of Service | SEO & GEO Jobs Europe',
+  description: 'Terms of Service outlining the rules, responsibilities, and acceptable use of SEO & GEO Jobs Europe.',
   alternates: {
     canonical: '/terms',
   },
   openGraph: {
-    title: 'Terms of Service | WakeUpHappy',
-    description: 'Read the terms that govern your use of WakeUpHappy.',
+    title: 'Terms of Service | SEO & GEO Jobs Europe',
+    description: 'Read the terms that govern your use of SEO & GEO Jobs Europe.',
     type: 'website',
   },
 }
@@ -32,7 +32,7 @@ export default function TermsOfServicePage() {
           Terms of Service
         </h1>
         <p className="text-gray-600 dark:text-gray-400">
-          Please read the Terms of Service in order to make the best use of WakeUpHappy.
+          Please read the Terms of Service in order to make the best use of SEO & GEO Jobs Europe.
         </p>
       </div>
 
@@ -44,7 +44,7 @@ export default function TermsOfServicePage() {
           </CardHeader>
           <CardContent>
             <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-              By accessing or using WakeUpHappy (the &quot;Service&quot;), you agree to be bound by these Terms of Service
+              By accessing or using SEO & GEO Jobs Europe (the &quot;Service&quot;), you agree to be bound by these Terms of Service
               and our Privacy Policy. If you do not agree to these terms, do not use the Service.
             </p>
           </CardContent>
@@ -81,11 +81,11 @@ export default function TermsOfServicePage() {
               accurate, lawful, and does not infringe third-party rights. We may remove content that violates these Terms.
             </p>
             <p>
-              You grant WakeUpHappy a non-exclusive, worldwide, royalty-free license to host, display, and distribute such content
+              You grant SEO & GEO Jobs Europe a non-exclusive, worldwide, royalty-free license to host, display, and distribute such content
               solely for the purpose of operating and improving the Service.
             </p>
             <p>
-              WakeUpHappy reserves the right, at its sole discretion, to decline to publish or to remove any job posting or other
+              SEO & GEO Jobs Europe reserves the right, at its sole discretion, to decline to publish or to remove any job posting or other
               content that we consider low quality, misleading, inappropriate, or otherwise unsuitable for the Service, for any
               reason and without obligation to disclose such reason.
             </p>
@@ -129,12 +129,12 @@ export default function TermsOfServicePage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-              To the maximum extent permitted by law, WakeUpHappy and its affiliates shall not be liable for any indirect,
+              To the maximum extent permitted by law, SEO & GEO Jobs Europe and its affiliates shall not be liable for any indirect,
               incidental, special, consequential, or punitive damages, or any loss of profits or revenues, arising out of or in
               connection with your use of the Service.
             </p>
             <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-              Without limiting the foregoing, WakeUpHappy does not warrant the accuracy, completeness, or reliability of any job
+              Without limiting the foregoing, SEO & GEO Jobs Europe does not warrant the accuracy, completeness, or reliability of any job
               listing or employer information and is not responsible or liable for the suitability of any job for any applicant,
               hiring decisions or outcomes, employment terms, workplace conditions, or any interactions between applicants and
               employers. You should independently verify job details and assess suitability before applying or accepting an offer.

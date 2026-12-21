@@ -3,7 +3,7 @@ import { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'SEO & GEO Jobs Europe',
-    short_name: 'SEO & GEO Jobs Europe',
+    short_name: 'SEO Jobs EU',
     description: 'Find your next SEO and tech career opportunity across Europe',
     start_url: '/',
     display: 'standalone',

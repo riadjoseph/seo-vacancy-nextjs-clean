@@ -16,7 +16,7 @@ export const LazyCookieConsent = dynamic(
 export const LazyBuyMeACoffee = dynamic(
   () => import('@/components/BuyMeACoffee').then(mod => ({
     default: () => mod.BuyMeACoffeeWidget({
-      description: "Support WakeUpHappy - Keep it ad-free!",
+      description: "Support SEO & GEO Jobs Europe - Keep it ad-free!",
       message: "",
       color: "#5F7FFF"
     })

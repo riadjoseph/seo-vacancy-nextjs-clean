@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { JobCard } from '@/components/JobCard'
+import { JobCard, JOB_CARD_COLUMNS } from '@/components/JobCard'
+import { sanitize } from '@/lib/jobs-api'
 import { ServerPagination, ServerPaginationSummary } from '@/components/ui/server-pagination'
 import { calculatePagination } from '@/utils/pagination'
 import { AiAssistantsSection } from '@/components/AiAssistantsSection'
@@ -28,7 +29,7 @@ async function JobsList({ searchParams }: JobsListProps) {
   
   const supabase = await createClient()
   const currentPage = Math.max(1, parseInt(searchParams.page || '1', 10) || 1)
-  const itemsPerPage = 25
+  const itemsPerPage = 24 // even number: no lone card in the 2-column grid
   const offset = (currentPage - 1) * itemsPerPage
 
   // Base query for counting total items
@@ -39,7 +40,7 @@ async function JobsList({ searchParams }: JobsListProps) {
   // Base query for fetching jobs
   let dataQuery = supabase
     .from('jobs')
-    .select('*')
+    .select(JOB_CARD_COLUMNS)
     .order('featured', { ascending: false })
     .order('created_at', { ascending: false })
     .range(offset, offset + itemsPerPage - 1)
@@ -51,8 +52,9 @@ async function JobsList({ searchParams }: JobsListProps) {
   dataQuery = dataQuery.or(expiredFilter)
 
   // Apply filters based on search params
-  if (normalizedSearchParams.q) {
-    const searchTerm = normalizedSearchParams.q.trim()
+  // Sanitized: commas or brackets in the text would otherwise change the filter
+  const searchTerm = normalizedSearchParams.q ? sanitize(normalizedSearchParams.q) : ''
+  if (searchTerm) {
     const searchFilter = `title.ilike.%${searchTerm}%,company_name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%,category.ilike.%${searchTerm}%`
     countQuery = countQuery.or(searchFilter)
     dataQuery = dataQuery.or(searchFilter)
@@ -114,7 +116,7 @@ async function JobsList({ searchParams }: JobsListProps) {
           <div className="flex items-center gap-4 mb-6 flex-wrap">
             <h2 className="text-2xl font-bold">Featured Jobs</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6" itemScope itemType="https://schema.org/ItemList">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {featuredJobs.map((job) => (
               <JobCard key={job.id} job={job} isFeatured={true} />
             ))}
@@ -127,7 +129,7 @@ async function JobsList({ searchParams }: JobsListProps) {
         <h2 className="text-2xl font-bold mb-6">
           {currentPage === 1 && featuredJobs.length > 0 ? 'All Jobs' : 'Jobs'}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6" itemScope itemType="https://schema.org/ItemList">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(currentPage === 1 ? regularJobs : jobs).map((job) => (
             <JobCard key={job.id} job={job} />
           ))}
@@ -180,12 +182,15 @@ export async function generateMetadata({ searchParams }: HomeProps) {
   }
   if (currentPage > 1) searchParamsObj.set('page', currentPage.toString())
 
+  const isFiltered = Boolean(params.q || params.category || params.city || params.tags)
   const canonicalPath = searchParamsObj.toString() ? `/?${searchParamsObj.toString()}` : '/'
 
   return {
     alternates: {
       canonical: canonicalPath,
     },
+    // Filtered views are for visitors, not for Google: the city and tag pages are the indexable versions.
+    ...(isFiltered ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: 'SEO & GEO Jobs in Europe',
       description:

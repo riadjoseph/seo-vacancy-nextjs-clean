@@ -1,3 +1,4 @@
+import { sanitize } from '@/lib/jobs-api'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
@@ -23,8 +24,10 @@ async function searchJobs(query: string, page: number = 1) {
   const itemsPerPage = 25
   const offset = (page - 1) * itemsPerPage
 
-  // Search across multiple fields
-  const searchFilter = `title.ilike.%${query}%,company_name.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%,city.ilike.%${query}%`
+  // Search across multiple fields (sanitized: commas/brackets would change the filter)
+  const term = sanitize(query)
+  if (!term) return { jobs: [], totalCount: 0 }
+  const searchFilter = `title.ilike.%${term}%,company_name.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%,city.ilike.%${term}%`
 
   const { data: allJobs, error } = await supabase
     .from('jobs')

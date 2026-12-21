@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { headers } from 'next/headers'
+import { unstable_cache } from 'next/cache'
 import { createPublicClient } from '@/lib/supabase/public'
 import { SunshineIcon } from '@/components/ui/sunshine-icon'
 import { ProductHuntBadge } from '@/components/ProductHuntBadge'
@@ -58,7 +59,7 @@ function formatCityLabel(city: string): string {
     .join(' ')
 }
 
-async function getActiveCities(): Promise<ActiveCityStat[]> {
+async function loadActiveCities(): Promise<ActiveCityStat[]> {
   const supabase = createPublicClient()
   const currentDate = new Date().toISOString()
 
@@ -95,6 +96,9 @@ async function getActiveCities(): Promise<ActiveCityStat[]> {
 
   return Array.from(cityMap.values()).sort((a, b) => b.count - a.count)
 }
+
+// Cached for 10 minutes: the footer renders on every page.
+const getActiveCities = unstable_cache(loadActiveCities, ['footer-active-cities-v1'], { revalidate: 600 })
 
 export async function Footer() {
   const headersList = await headers()
@@ -156,7 +160,7 @@ export async function Footer() {
                 'Local SEO',
               ].map((label) => (
                 <li key={label}>
-                  <Link href={`/tag/${createTagSlug(label)}`} className="hover:text-secondary-foreground">
+                  <Link href={`/jobs/tag/${createTagSlug(label)}`} className="hover:text-secondary-foreground">
                     {label}
                   </Link>
                 </li>
@@ -191,7 +195,7 @@ export async function Footer() {
               <li><Link href="/blog" className="hover:text-secondary-foreground">Blog</Link></li>
               <li><Link href="/tools" className="hover:text-secondary-foreground">Tools</Link></li>
               <li><Link href="/agents" className="hover:text-secondary-foreground">For AI Agents (MCP &amp; API)</Link></li>
-              <li><Link href="/auth/magic-link" className="hover:text-secondary-foreground">Post a Job</Link></li>
+              <li><Link href="/post-job" className="hover:text-secondary-foreground">Post a Job</Link></li>
               <li><Link href="/about" className="hover:text-secondary-foreground">About</Link></li>
               <li><Link href="/contact" className="hover:text-secondary-foreground">Contact</Link></li>
               <li><Link href="/privacy-policy" className="hover:text-secondary-foreground">Privacy Policy</Link></li>
@@ -203,7 +207,7 @@ export async function Footer() {
         </div>
 
         <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p>&copy; 2025 SEO & GEO Jobs Europe. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} SEO &amp; GEO Jobs Europe. All rights reserved.</p>
         </div>
       </div>
     </footer>
