@@ -4,6 +4,7 @@ import { MobileAdvancedSearch } from '@/components/MobileAdvancedSearch'
 import { GeneralSearchBox } from '@/components/GeneralSearchBox'
 import { ServerPagination, ServerPaginationSummary } from '@/components/ui/server-pagination'
 import { calculatePagination } from '@/utils/pagination'
+import { AiAssistantsHint, AiAssistantsSection } from '@/components/AiAssistantsSection'
 
 
 interface JobsListProps {
@@ -238,8 +239,7 @@ export default async function Home({ searchParams }: HomeProps) {
           <p className="text-l text-muted-foreground max-w-4xl mx-auto mb-4">
 Handpicked SEO, GEO/AEO, Data & Martech Roles For People Who Love What They Do
 </p>
-          <div className="flex justify-center">
-          </div>
+          <AiAssistantsHint />
         </div>
 
         <GeneralSearchBox />
@@ -250,6 +250,8 @@ Handpicked SEO, GEO/AEO, Data & Martech Roles For People Who Love What They Do
           ...params,
           tags: params.tags ? (Array.isArray(params.tags) ? params.tags : [params.tags]) : undefined
         }} />
+
+        <AiAssistantsSection />
       </div>
     </>
   )
