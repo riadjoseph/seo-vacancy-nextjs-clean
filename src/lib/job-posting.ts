@@ -149,6 +149,41 @@ export const jobPostingUpdateSchema = z
   })
 export type JobPostingUpdate = z.input<typeof jobPostingUpdateSchema>
 
+// Plain JSON-friendly shape for MCP tools (no transforms, so it converts to JSON Schema).
+// The full rules above still run on the server when the job is saved.
+export const jobPostingToolShape = {
+  title: z.string().describe('Job title, 3–120 characters, e.g. "Senior Technical SEO Manager".'),
+  company_name: z.string().describe('Hiring company name.'),
+  company_logo: z.string().optional().describe('Optional public https URL of the company logo image.'),
+  city: z.string().describe('City where the job is based (e.g. "Berlin"), or "Remote".'),
+  description: z
+    .string()
+    .describe(
+      `Full job description in Markdown, at least ${MIN_DESCRIPTION_WORDS} words: role, responsibilities, requirements, benefits. Raw HTML is shown as text.`
+    ),
+  faq: z.string().optional().describe('Optional FAQ in Markdown (e.g. "**Is it remote?** Hybrid, 2 days in office").'),
+  company_info: z.string().optional().describe('Optional "about the company" text in Markdown.'),
+  category: z.enum(CATEGORY_NAMES).describe('Contract type.'),
+  tags: z
+    .array(z.enum(TAGS as [Tag, ...Tag[]]))
+    .min(1)
+    .max(5)
+    .describe('1–5 SEO specialisations that best match the role.'),
+  job_url: z.string().describe('Where candidates apply: the employer’s job page or ATS link (http/https).'),
+  hide_salary: z.boolean().optional().describe('true to post without a salary range. Default false.'),
+  salary_min: z.number().optional().describe('Yearly minimum salary, required unless hide_salary is true.'),
+  salary_max: z.number().optional().describe('Yearly maximum salary, required unless hide_salary is true.'),
+  salary_currency: z.enum(CURRENCIES).optional().describe('€, $ or £. Default €.'),
+  start_date: z
+    .string()
+    .optional()
+    .describe(`When the listing goes up, YYYY-MM-DD, today to ${MAX_START_DAYS_AHEAD} days ahead. Default today.`),
+  duration_days: z
+    .union([z.literal(14), z.literal(30), z.literal(45), z.literal(60), z.literal(90)])
+    .optional()
+    .describe('How many days the listing stays up. Default 30.'),
+}
+
 function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
   const result = schema.safeParse(input)
   if (result.success) return result.data

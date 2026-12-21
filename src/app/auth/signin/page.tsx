@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Auth } from '@supabase/auth-ui-react'
 import { ThemeSupa } from '@supabase/auth-ui-shared'
 import { createClient } from '@/lib/supabase/client'
+import { safeRedirectPath } from '@/utils/safeRedirect'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { ArrowLeft } from 'lucide-react'
 
@@ -56,7 +57,7 @@ export default function SignInPage() {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession()
       if (session) {
-        router.push('/my-jobs')
+        router.push(safeRedirectPath(new URLSearchParams(window.location.search).get('redirect')))
       }
     }
     checkAuth()
@@ -190,7 +191,7 @@ export default function SignInPage() {
               appearance={authAppearance}
               providers={["google", "linkedin_oidc"]}
               view="magic_link"
-              redirectTo={`${window.location.origin}/auth/callback?next=/my-jobs`}
+              redirectTo={`${window.location.origin}/auth/callback?next=${encodeURIComponent(safeRedirectPath(new URLSearchParams(window.location.search).get('redirect')))}`}
             />
             <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
               Prefer email? <Link href="/auth/magic-link" className="text-blue-600 dark:text-blue-400 hover:underline">

@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { safeRedirectPath } from '@/utils/safeRedirect'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   // If "next" is in param, use it as the redirect URL
-  let next = searchParams.get('next') ?? '/my-jobs'
-  if (!next.startsWith('/')) {
-    // If "next" is not a relative URL, use the default
-    next = '/my-jobs'
-  }
+  // Same-site relative paths only (e.g. back to /oauth/consent?authorization_id=…)
+  const next = safeRedirectPath(searchParams.get('next'))
 
   if (code) {
     const supabase = await createClient()
