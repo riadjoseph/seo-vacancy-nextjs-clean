@@ -26,8 +26,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://seo-vacancy.eu'),
-  title: "Search + Answer Engine Optimization Jobs in Europe - WakeUpHappy :)",
-  description: "Find the best SEO, GEO, AI and Search Data jobs in Europe. Wake up to a job you like! - Emloyers: Post your AI and SEO job openings here first.",
+  title: "SEO & GEO Jobs in Europe | SEO & GEO Jobs Europe",
+  description: "Hand-picked SEO, GEO, AI search and martech jobs across Europe. Search by city and specialisation, or post a job for free.",
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '16x16 32x32', type: 'image/x-icon' },

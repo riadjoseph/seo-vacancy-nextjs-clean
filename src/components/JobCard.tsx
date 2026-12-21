@@ -25,7 +25,7 @@ function createJobSlug(title: string, company: string, city: string | null): str
 }
 
 export function JobCard({ job, isFeatured = false }: JobCardProps) {
-  const slug = createJobSlug(job.title, job.company_name, job.city)
+  const slug = job.slug || createJobSlug(job.title, job.company_name, job.city)
 
   const cardClasses = isFeatured
     ? "rounded-lg text-card-foreground shadow-sm p-6 hover:shadow-lg transition-all duration-300 border-2 border-primary/20 bg-primary/5"

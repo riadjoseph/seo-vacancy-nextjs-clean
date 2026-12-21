@@ -1,10 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { JobCard } from '@/components/JobCard'
-import { MobileAdvancedSearch } from '@/components/MobileAdvancedSearch'
-import { GeneralSearchBox } from '@/components/GeneralSearchBox'
 import { ServerPagination, ServerPaginationSummary } from '@/components/ui/server-pagination'
 import { calculatePagination } from '@/utils/pagination'
-import { AiAssistantsHint, AiAssistantsSection } from '@/components/AiAssistantsSection'
+import { AiAssistantsSection } from '@/components/AiAssistantsSection'
+import { HomeHero } from '@/components/home/HomeHero'
+import { HomeSearchBar } from '@/components/home/HomeSearchBar'
+import { BrowseLinks } from '@/components/home/BrowseLinks'
+import { getHomeData } from '@/lib/home-data'
 
 
 interface JobsListProps {
@@ -62,8 +64,10 @@ async function JobsList({ searchParams }: JobsListProps) {
   }
   
   if (normalizedSearchParams.city) {
-    countQuery = countQuery.eq('city', normalizedSearchParams.city)
-    dataQuery = dataQuery.eq('city', normalizedSearchParams.city)
+    // Case-insensitive exact match (escape LIKE wildcards)
+    const cityPattern = normalizedSearchParams.city.replace(/[\\%_]/g, (c) => `\\${c}`)
+    countQuery = countQuery.ilike('city', cityPattern)
+    dataQuery = dataQuery.ilike('city', cityPattern)
   }
   
   if (normalizedSearchParams.tags && normalizedSearchParams.tags.length > 0) {
@@ -182,6 +186,14 @@ export async function generateMetadata({ searchParams }: HomeProps) {
     alternates: {
       canonical: canonicalPath,
     },
+    openGraph: {
+      title: 'SEO & GEO Jobs in Europe',
+      description:
+        'Hand-picked SEO, GEO, AI search and martech jobs across Europe. Search by city and specialisation, or post a job for free.',
+      siteName: 'SEO & GEO Jobs Europe',
+      type: 'website',
+      url: canonicalPath,
+    },
   }
 }
 
@@ -208,10 +220,16 @@ export default async function Home({ searchParams }: HomeProps) {
     redirect(`/api/cache-purge?redirect=${encodeURIComponent(redirectUrl)}`)
   }
 
+  // Stats and browse links are extras: never let them break the job list.
+  const homeData = await getHomeData().catch((err) => {
+    console.error('Home data failed', err)
+    return { openJobs: 0, newThisWeek: 0, cities: [], tags: [] }
+  })
+
   const searchActionSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "Europe SEO and GEO Jobs",
+    "name": "SEO & GEO Jobs Europe",
     "url": "https://seo-vacancy.eu/",
     "potentialAction": {
       "@type": "SearchAction",
@@ -232,24 +250,30 @@ export default async function Home({ searchParams }: HomeProps) {
       />
 
       <div className="container mx-auto py-8 px-4">
-        <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
-            Europe&apos;s SEO & GEO Jobs
-          </h1>
-          <p className="text-l text-muted-foreground max-w-4xl mx-auto mb-4">
-Handpicked SEO, GEO/AEO, Data & Martech Roles For People Who Love What They Do
-</p>
-          <AiAssistantsHint />
-        </div>
+        <HomeHero
+          openJobs={homeData.openJobs}
+          cities={homeData.cities.length}
+          newThisWeek={homeData.newThisWeek}
+        />
 
-        <GeneralSearchBox />
+        <HomeSearchBar
+          cities={homeData.cities.map((c) => ({ label: c.city, slug: c.slug }))}
+          tags={homeData.tags.map((t) => ({ label: t.tag, slug: t.slug }))}
+          initial={{
+            q: params.q,
+            city: params.city,
+            tag: Array.isArray(params.tags) ? params.tags[0] : params.tags,
+          }}
+        />
 
-        <MobileAdvancedSearch initialValues={params} />
-
+        <div id="jobs" className="scroll-mt-20">
         <JobsList searchParams={{
           ...params,
           tags: params.tags ? (Array.isArray(params.tags) ? params.tags : [params.tags]) : undefined
         }} />
+        </div>
+
+        <BrowseLinks cities={homeData.cities} tags={homeData.tags} />
 
         <AiAssistantsSection />
       </div>
