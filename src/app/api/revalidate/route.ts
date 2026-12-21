@@ -7,8 +7,12 @@ import { submitToGoogleIndexing } from '@/lib/indexing/google'
 import { submitToIndexNow } from '@/lib/indexing/indexnow'
 import { buildJobUrl, getBaseUrl } from '@/lib/indexing/urls'
 import type { IndexingNotificationType } from '@/lib/indexing/types'
+import { notifyJobNeedsReview } from '@/lib/notify-review'
 
 type JobRecord = {
+  id?: string | null
+  job_url?: string | null
+  user_id?: string | null
   slug?: string | null
   title?: string | null
   company_name?: string | null
@@ -57,6 +61,11 @@ export async function POST(request: NextRequest) {
         { message: `Unsupported event type: ${payload.type}` },
         { status: 400 }
       )
+    }
+
+    // A first post waiting for review: tell the admin (Slack/Discord).
+    if (payload.type === 'INSERT' && payload.record?.status === 'pending_review') {
+      await notifyJobNeedsReview(payload.record)
     }
 
     // Jobs pending review (or rejected) are not public: nothing to refresh or index.
