@@ -1,69 +1,116 @@
-# SEO Vacancy - Job Board
+# SEO & GEO Jobs Europe
 
-This is a [Next.js](https://nextjs.org) project for a European SEO job board, optimized for performance and SEO.
+Hand-picked SEO, GEO/AEO, data and martech jobs across Europe.
+**Let your AI agent find your next SEO job:** search jobs from Claude, ChatGPT, Gemini, Codex, Grok, Cursor or any MCP-capable assistant via our MCP server.
 
-## Documentation
+**[seo-vacancy.eu](https://seo-vacancy.eu)** · **MCP server: `https://seo-vacancy.eu/mcp`** · [Post a job (free)](https://seo-vacancy.eu/post-job) · [Connect your AI assistant](https://seo-vacancy.eu/agents)
 
-- **[Caching & ISR Architecture](CACHING_ARCHITECTURE.md)** - Comprehensive guide to our caching strategy, ISR webhooks, and performance optimization
+---
 
-## Getting Started
+## For job seekers and employers
 
-First, run the development server:
+- **Search by city or specialisation**, for example [London](https://seo-vacancy.eu/jobs/city/london), [Berlin](https://seo-vacancy.eu/jobs/city/berlin), [Technical SEO](https://seo-vacancy.eu/jobs/tag/technical-seo) or [Content SEO](https://seo-vacancy.eu/jobs/tag/content-seo).
+- **Follow new jobs by RSS:** [all jobs](https://seo-vacancy.eu/feed.xml), or one feed per city (`/feed/city/{city}`, e.g. [London](https://seo-vacancy.eu/feed/city/london)).
+- **Post a job for free** at [seo-vacancy.eu/post-job](https://seo-vacancy.eu/post-job). A first post is reviewed before it goes live.
+
+## For AI assistants and agents
+
+| Resource | URL | Notes |
+|---|---|---|
+| MCP server | `https://seo-vacancy.eu/mcp` | Streamable HTTP, read-only, no authentication |
+| Job search API | [`/api/v1/jobs`](https://seo-vacancy.eu/api/v1/jobs) | JSON; also `/api/v1/cities` and `/api/v1/tags` |
+| OpenAPI spec | [`/openapi.json`](https://seo-vacancy.eu/openapi.json) | Full schema for the API |
+| llms.txt | [`/llms.txt`](https://seo-vacancy.eu/llms.txt) | Site guide and usage policy for LLMs |
+| Agent catalog | [`/.well-known/ai-catalog.json`](https://seo-vacancy.eu/.well-known/ai-catalog.json) | Machine-readable list of these resources |
+| Job as Markdown | `/job/{slug}/job.md` | Append `/job.md` to any active job URL |
+
+**MCP tools:** `search_jobs`, `get_job`, `list_cities`, `list_tags`.
+
+### Connect the MCP server
+
+Server URL: `https://seo-vacancy.eu/mcp`. No key or sign-in needed.
+
+**Claude** (web, desktop, mobile): Settings → Connectors → *Add custom connector*, then paste the URL.
+
+**ChatGPT:** Settings → Plugins (formerly Apps & Connectors) → add a custom MCP server with the URL and no authentication. On some plans you first turn on Developer Mode under Advanced settings.
+
+**Claude Code:**
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+claude mcp add --transport http seo-jobs-europe https://seo-vacancy.eu/mcp
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Environment Variables
-
-Create a `.env.local` file with the following variables:
+**OpenAI Codex** (CLI and IDE extension):
 
 ```bash
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-
-# Base URL
-NEXTAUTH_URL=http://localhost:3000
-
-# ISR Revalidation (generate with: openssl rand -hex 32)
-REVALIDATION_SECRET=your-secret-key
+codex mcp add seo-jobs-europe --url https://seo-vacancy.eu/mcp
 ```
 
-## Key Features
+or in `~/.codex/config.toml`:
 
-- **Hybrid Caching Strategy** - 30-day cache on job pages with instant webhook updates
-- **Public Supabase Client** - Cookie-free data fetching for maximum cacheability
-- **ISR Webhooks** - Automatic page revalidation when jobs change
-- **City-Specific RSS Feeds** - Dynamic feeds for cities with 3+ jobs
-- **SEO Optimized** - Proper cache headers, canonical URLs, structured data
+```toml
+[mcp_servers.seo-jobs-europe]
+url = "https://seo-vacancy.eu/mcp"
+```
 
-## Learn More
+**Gemini CLI:**
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+gemini mcp add --transport http seo-jobs-europe https://seo-vacancy.eu/mcp
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+or in `~/.gemini/settings.json`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{ "mcpServers": { "seo-jobs-europe": { "httpUrl": "https://seo-vacancy.eu/mcp" } } }
+```
 
-## Deploy on Netlify
+**Grok (xAI API):** pass the server as a remote MCP tool:
 
-This project is configured for deployment on Netlify with:
-- ISR support via Next.js adapter
-- Webhook integration with Supabase
-- Environment variable configuration
+```json
+{ "type": "mcp", "server_label": "seo-jobs-europe", "server_url": "https://seo-vacancy.eu/mcp" }
+```
 
-See [CACHING_ARCHITECTURE.md](CACHING_ARCHITECTURE.md) for deployment checklist.
+**VS Code** (`.vscode/mcp.json`, or *MCP: Add Server* from the command palette):
+
+```json
+{ "servers": { "seo-jobs-europe": { "type": "http", "url": "https://seo-vacancy.eu/mcp" } } }
+```
+
+**Cursor, Windsurf** (`~/.cursor/mcp.json` or the client's `mcp.json`):
+
+```json
+{ "mcpServers": { "seo-jobs-europe": { "url": "https://seo-vacancy.eu/mcp" } } }
+```
+
+**Any other assistant or agent** (Muse, Le Chat, Perplexity, n8n, LangChain, your own agent…): add a remote MCP server or custom connector with the URL above, using Streamable HTTP and no authentication.
+
+More details: [seo-vacancy.eu/agents](https://seo-vacancy.eu/agents).
+
+### Call the API
+
+```bash
+curl "https://seo-vacancy.eu/api/v1/jobs?city=berlin&tag=technical-seo&posted_within_days=14&limit=10"
+```
+
+Filters: `q`, `city`, `tag`, `posted_within_days`, `include_expired`, `limit`, `offset`.
+
+### Fair use
+
+- Link the exact job page when you mention a job, and credit **SEO & GEO Jobs Europe** when quoting our summaries.
+- Keep automated access to about one request per second, with backoff.
+- Responses are cached for up to 15 minutes, so there's no need to poll faster.
+
+Full policy: [llms.txt](https://seo-vacancy.eu/llms.txt).
+
+### Coming soon
+
+Post and manage jobs from your own AI assistant (employer MCP server).
+
+## Under the hood
+
+New and expired job pages are submitted to search engines instantly via [IndexNow](https://www.indexnow.org/).
+
+## License
+
+[MIT](LICENSE) © Riad JOSEPH · Questions or higher-volume access: [contact](https://seo-vacancy.eu/contact)
