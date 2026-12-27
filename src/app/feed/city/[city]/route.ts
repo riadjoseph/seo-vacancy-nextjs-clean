@@ -82,9 +82,13 @@ export async function GET(
       const location = job.city || 'Remote'
       const tags = job.tags?.join(', ') || ''
 
-      const description = job.description
+      const baseDescription = job.description
         ? truncateDescription(job.description)
         : `${job.title} position at ${job.company_name} in ${location}`
+      const applyBy = job.expires_at
+        ? new Date(job.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        : null
+      const description = applyBy ? `${baseDescription}\n\nApply by ${applyBy}` : baseDescription
 
       const pubDate = job.created_at ? new Date(job.created_at).toUTCString() : buildDate
 

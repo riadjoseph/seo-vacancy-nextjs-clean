@@ -12,16 +12,18 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = createPublicClient()
-  const now = new Date().toISOString()
+  const now = new Date()
+  // Announce jobs that expired in the last 3 days. The window covers a missed nightly run,
+  // and needs no database write: the public client can't update jobs under RLS.
+  const windowStart = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000)
 
-  // Find expired jobs that haven't been notified yet
-  // This approach handles cron failures gracefully
   const { data: expiredJobs, error } = await supabase
     .from('jobs')
     .select('id, slug')
-    .lt('expires_at', now)
-    .eq('removal_notified', false)
-    .limit(100) // Process in chunks to avoid timeout
+    .lt('expires_at', now.toISOString())
+    .gte('expires_at', windowStart.toISOString())
+    .order('expires_at', { ascending: false })
+    .limit(150) // Google Indexing API allows 200 URLs a day
 
   if (error) {
     console.error('Failed to fetch expired jobs:', error)
@@ -43,13 +45,6 @@ export async function GET(request: NextRequest) {
       host: new URL(getBaseUrl()).hostname
     })
   ])
-
-  // Mark jobs as notified (even if submission failed - we tried)
-  const jobIds = jobsWithSlugs.map(job => job.id)
-  await supabase
-    .from('jobs')
-    .update({ removal_notified: true })
-    .in('id', jobIds)
 
   console.log('Expired jobs processed:', {
     count: urls.length,
