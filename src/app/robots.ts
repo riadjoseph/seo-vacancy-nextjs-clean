@@ -42,33 +42,13 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: '*',
-        allow: [
-          '/api/v1/',     // Public read-only job API for agents (see /agents)
-        ],
         disallow: [
           '*/search?q=*',          // Search query parameters
           '*?_rsc=*',      // Next.js RSC cache-busting parameters
           '/post-job',
           '/my-jobs',
           '*/auth/*',     // Share link parameters
-          '/api/*',       // All API endpoints (security)
         ],
-      },
-      {
-        userAgent: 'barkrowler',
-        disallow: ['/'],
-      },
-      {
-        userAgent: 'MJ12bot',
-        disallow: ['/'],
-      },
-      {
-        userAgent: 'SERankingBacklinksBot',
-        disallow: ['/'],
-      },
-      {
-        userAgent: 'SEBot-WA',
-        disallow: ['/'],
       },
     ],
     sitemap: sitemaps,
