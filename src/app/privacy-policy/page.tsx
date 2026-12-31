@@ -157,8 +157,9 @@ export default function PrivacyPolicyPage() {
                 <li>Any account, name or email address (the connector has no login)</li>
               </ul>
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                We use these logs only to understand how AI assistants and bots use the site and to detect abuse. We do not
-                sell or share them. Your AI assistant&apos;s provider handles your conversations under its own privacy
+                We use these logs only to understand how AI assistants and bots use the site and to detect abuse. To tell
+                genuine bots from impersonators, we check their signatures and compare their IP addresses with the lists and
+                domain names their owners publish. We do not sell or share these logs. Your AI assistant&apos;s provider handles your conversations under its own privacy
                 policy.
               </p>
             </div>

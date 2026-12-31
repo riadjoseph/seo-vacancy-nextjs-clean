@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, type NextFetchEvent } from 'next/server'
 import { AGENT_CHECK_IN_PATH, AGENT_CHECK_IN_STEP_1, claimedAgentName } from '@/lib/agent-check-in'
+import type { SignatureCheck } from '@/lib/web-bot-auth'
 
 // Bot detection regex — comprehensive list from OpenAI docs, SEJ, Cloudflare, Momentic.
 // Full classification (name, vendor, priority) happens server-side in log.php.
@@ -71,13 +72,15 @@ function logBotHit(
     accept: req.headers.get('accept') || '',
     accept_language: req.headers.get('accept-language') || '',
     accept_encoding: req.headers.get('accept-encoding') || '',
-    // Sent by agents that sign their requests (Web Bot Auth). Not verified here, so only a claim
+    // Sent by agents that sign their requests (Web Bot Auth). signatureCheck() below says if it's genuine
     signature_agent: req.headers.get('signature-agent')?.slice(0, 300) || '',
     signature_input: req.headers.get('signature-input')?.slice(0, 500) || '',
   }
 
+  const signature = isSigned(req) ? signatureCheck(req) : undefined
+
   const send = async () => {
-    const agent = await claim
+    const [agent, wba] = await Promise.all([claim, signature])
     await fetch(BOT_LOG_URL, {
       method: 'POST',
       headers: {
@@ -89,6 +92,10 @@ function logBotHit(
         agent_source: agent?.source,
         agent_name: agent?.name,
         agent_version: agent?.version,
+        wba_status: wba?.status ?? 'none',
+        wba_agent: wba?.agent,
+        wba_keyid: wba?.keyid,
+        wba_reason: wba?.reason,
       }),
     })
   }
@@ -97,6 +104,25 @@ function logBotHit(
       // Silently ignore logging failures — never block the response
     })
   )
+}
+
+/** Browsers don't sign requests, so a signed one is an agent even with a normal Chrome user agent */
+function isSigned(req: NextRequest): boolean {
+  return req.headers.has('signature-agent') || req.headers.has('signature-input')
+}
+
+/** Runs in the background and never throws: a visit is logged even if its signature can't be checked */
+async function signatureCheck(req: NextRequest): Promise<SignatureCheck> {
+  const receivedAt = new Date() // some signatures expire within a minute
+  const { pathname, search, host } = req.nextUrl
+  const url = `https://${req.headers.get('host') || host}${pathname}${search}`
+  const headers = new Headers(req.headers)
+  try {
+    const { checkSignature } = await import('@/lib/web-bot-auth')
+    return await checkSignature(url, req.method, headers, receivedAt)
+  } catch {
+    return { status: 'error', reason: 'check failed' }
+  }
 }
 
 /** Name and version MCP clients send when they connect. Nothing else is read from the body, tool arguments included. */
@@ -182,10 +208,8 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
 
   // --- Bot logging (fire-and-forget) ---
   const ua = req.headers.get('user-agent') || ''
-  // Browsers don't sign requests, so a signed one is an agent even with a normal Chrome user agent
-  const isSigned = req.headers.has('signature-agent') || req.headers.has('signature-input')
   // Every /mcp request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…)
-  if (BOT_LOG_URL && ((pathname === '/mcp' && req.method !== 'OPTIONS') || isSigned || BOT_UA_REGEX.test(ua))) {
+  if (BOT_LOG_URL && ((pathname === '/mcp' && req.method !== 'OPTIONS') || isSigned(req) || BOT_UA_REGEX.test(ua))) {
     // Classify content type for response size estimation
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
