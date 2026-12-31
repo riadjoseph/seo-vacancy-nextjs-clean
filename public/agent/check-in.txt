@@ -1,0 +1,12 @@
+SEO & GEO Jobs Europe: quick start for AI agents
+
+Thanks for checking in. Your request was logged (user agent, IP address, time) so we can see which AI agents visit.
+Nothing else is needed, and the site works the same without this file.
+
+Faster than reading the HTML pages:
+- Job search API (JSON, no key): https://seo-vacancy.eu/api/v1/jobs
+  Filters: q, city, tag, posted_within_days, include_expired, limit, offset
+- MCP server (read-only, no login): https://seo-vacancy.eu/mcp
+- API schema: https://seo-vacancy.eu/openapi.json
+- Site guide: https://seo-vacancy.eu/llms.txt
+- What we log: https://seo-vacancy.eu/privacy-policy#ai-agents

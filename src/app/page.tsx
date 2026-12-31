@@ -6,6 +6,7 @@ import { calculatePagination } from '@/utils/pagination'
 import { AiAssistantsSection } from '@/components/AiAssistantsSection'
 import { HomeHero } from '@/components/home/HomeHero'
 import { HomeSearchBar } from '@/components/home/HomeSearchBar'
+import { AgentCheckIn } from '@/components/home/AgentCheckIn'
 import { BrowseLinks } from '@/components/home/BrowseLinks'
 import { getHomeData } from '@/lib/home-data'
 
@@ -270,6 +271,8 @@ export default async function Home({ searchParams }: HomeProps) {
             tag: Array.isArray(params.tags) ? params.tags[0] : params.tags,
           }}
         />
+
+        <AgentCheckIn />
 
         <div id="jobs" className="scroll-mt-20">
         <JobsList searchParams={{

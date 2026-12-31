@@ -139,8 +139,9 @@ export default function PrivacyPolicyPage() {
             <div className="bg-purple-50 dark:bg-purple-950/40 p-4 rounded-lg border-l-4 border-purple-400">
               <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">What we log</h3>
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
-                When an AI assistant uses our MCP server, or when a crawler or bot visits the site, we record technical
-                request details for traffic analytics and abuse prevention:
+                When an AI assistant uses our MCP server, when a crawler or bot visits the site, or when anyone downloads our
+                agent check-in file (<code>/agent/check-in.txt</code>), we record technical request details for traffic
+                analytics and abuse prevention:
               </p>
               <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-3">
                 <li>The page or endpoint requested, and the time of the request</li>

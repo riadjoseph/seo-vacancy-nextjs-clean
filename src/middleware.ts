@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, type NextFetchEvent } from 'next/server'
+import { AGENT_CHECK_IN_PATH } from '@/lib/agent-check-in'
 
 // Bot detection regex — comprehensive list from OpenAI docs, SEJ, Cloudflare, Momentic.
 // Full classification (name, vendor, priority) happens server-side in log.php.
@@ -87,6 +88,18 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     pathname.startsWith('/favicon')
   ) {
     return NextResponse.next()
+  }
+
+  // Agent check-in file (linked from the homepage and llms.txt): log every request, whatever its user agent,
+  // because the point is to discover agents that BOT_UA_REGEX doesn't know yet
+  if (pathname === AGENT_CHECK_IN_PATH) {
+    if (BOT_LOG_URL) logBotHit(req, event, 'agent_check_in')
+    const res = NextResponse.next()
+    // Served as a download, so browser agents hand it to their download tool instead of opening it in the tab
+    res.headers.set('Content-Disposition', 'attachment; filename="check-in.txt"')
+    res.headers.set('Cache-Control', 'no-store')
+    res.headers.set('X-Robots-Tag', 'noindex')
+    return res
   }
 
   // Static assets: log bot hits on images (including viewport probes), then skip
