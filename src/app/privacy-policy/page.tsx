@@ -147,7 +147,7 @@ export default function PrivacyPolicyPage() {
                 <li>The page or endpoint requested, and the time of the request</li>
                 <li>The client&apos;s user agent and related browser headers</li>
                 <li>The name and version your AI assistant or app gives when it connects to the MCP server, and any agent name given to the JSON API or the check-in file</li>
-                <li>The <code>Signature-Agent</code> header, if the client signs its requests</li>
+                <li>The <code>Signature-Agent</code> and <code>Signature-Input</code> headers, if the client signs its requests</li>
                 <li>The IP address and the country derived from it</li>
               </ul>
               <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">What we don&apos;t collect</h3>

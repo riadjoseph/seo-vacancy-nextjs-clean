@@ -8,7 +8,7 @@ const BOT_UA_REGEX = new RegExp([
   'gptbot', 'oai-searchbot', 'chatgpt-user', 'chatgpt',
   'claudebot', 'claude-user', 'claude-searchbot', 'anthropic',
   'perplexitybot', 'perplexity-user',
-  'google-extended', 'google-cloudvertexbot', 'gemini-deep-research', 'googleagent-mariner',
+  'google-extended', 'google-cloudvertexbot', 'gemini-deep-research', 'google-agent', 'googleagent-mariner',
   'google-notebooklm', 'google-shopping-ai',
   'meta-externalagent', 'meta-webindexer',
   'bytespider', 'deepseekbot', 'ccbot', 'diffbot',
@@ -72,7 +72,8 @@ function logBotHit(
     accept_language: req.headers.get('accept-language') || '',
     accept_encoding: req.headers.get('accept-encoding') || '',
     // Sent by agents that sign their requests (Web Bot Auth). Not verified here, so only a claim
-    signature_agent: req.headers.get('signature-agent') || '',
+    signature_agent: req.headers.get('signature-agent')?.slice(0, 300) || '',
+    signature_input: req.headers.get('signature-input')?.slice(0, 500) || '',
   }
 
   const send = async () => {
@@ -181,8 +182,10 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
 
   // --- Bot logging (fire-and-forget) ---
   const ua = req.headers.get('user-agent') || ''
+  // Browsers don't sign requests, so a signed one is an agent even with a normal Chrome user agent
+  const isSigned = req.headers.has('signature-agent') || req.headers.has('signature-input')
   // Every /mcp request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…)
-  if (BOT_LOG_URL && ((pathname === '/mcp' && req.method !== 'OPTIONS') || BOT_UA_REGEX.test(ua))) {
+  if (BOT_LOG_URL && ((pathname === '/mcp' && req.method !== 'OPTIONS') || isSigned || BOT_UA_REGEX.test(ua))) {
     // Classify content type for response size estimation
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
