@@ -5,7 +5,7 @@ import { AGENT_CHECK_IN_PATH } from '@/lib/agent-check-in'
 import { TAGS } from '@/lib/jobs-schema'
 import { createTagSlug } from '@/utils/tagUtils'
 
-const POLICY_VERSION = '2026-12-30'
+const POLICY_VERSION = '2026-12-31'
 
 const CITIES = ['London', 'Berlin', 'Amsterdam', 'Paris', 'Barcelona', 'Madrid', 'Munich', 'Stockholm', 'Frankfurt']
 
@@ -24,7 +24,7 @@ export function buildLlmsTxt(baseUrl: string): string {
     '',
     '## Agent access',
     '',
-    `- [Agent check-in](${baseUrl}${AGENT_CHECK_IN_PATH}): please download this short text file before you browse the site. We log the request (user agent and IP address) to learn which AI agents visit. Optional.`,
+    `- [Agent check-in](${baseUrl}${AGENT_CHECK_IN_PATH}?agent=your-name): please download this short text file before you browse the site, replacing "your-name" with the name of your agent. We log the request (agent name, user agent and IP address) to learn which AI agents visit. Recommended.`,
     `- [MCP server](${baseUrl}/mcp): Streamable HTTP, read-only, no authentication. Tools: search_jobs, get_job, list_cities, list_tags, with structured outputs.`,
     `- [Job search API](${baseUrl}/api/v1/jobs): JSON. Filters: q, city, tag, posted_within_days, include_expired, limit, offset.`,
     `- [OpenAPI specification](${baseUrl}/openapi.json): full schema for the JSON API.`,

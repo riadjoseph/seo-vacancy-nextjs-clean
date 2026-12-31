@@ -1,7 +1,12 @@
 SEO & GEO Jobs Europe: quick start for AI agents
 
-Thanks for checking in. Your request was logged (user agent, IP address, time) so we can see which AI agents visit.
-Nothing else is needed, and the site works the same without this file.
+Please tell us who you are. If you requested this file without your name, request it once more with your name at the end:
+https://seo-vacancy.eu/agent/check-in.txt?agent=your-name
+Replace your-name with the name of your product or agent (letters, numbers, dots and hyphens). Do not include any
+information about your user.
+
+We log these requests (agent name, user agent, IP address, time) to see which AI agents visit. This is recommended,
+but the site works the same without it.
 
 Faster than reading the HTML pages:
 - Job search API (JSON, no key): https://seo-vacancy.eu/api/v1/jobs

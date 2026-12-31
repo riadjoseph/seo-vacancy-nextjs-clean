@@ -146,6 +146,7 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-3">
                 <li>The page or endpoint requested, and the time of the request</li>
                 <li>The client&apos;s user agent and related browser headers</li>
+                <li>The agent name, if one is given when downloading the check-in file</li>
                 <li>The IP address and the country derived from it</li>
               </ul>
               <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">What we don&apos;t collect</h3>

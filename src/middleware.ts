@@ -44,12 +44,12 @@ const BOT_LOG_URL = process.env.BOT_LOG_URL || ''
 const BOT_LOG_KEY = process.env.BOT_LOG_KEY || ''
 
 /** Bot hit log to PHP backend; the promise is handed to waitUntil so the edge runtime doesn't drop it */
-function logBotHit(req: NextRequest, event: NextFetchEvent, content_type: string) {
+function logBotHit(req: NextRequest, event: NextFetchEvent, content_type: string, pathname = req.nextUrl.pathname) {
   const ua = req.headers.get('user-agent') || ''
   const payload = {
     user_agent: ua,
     ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || '',
-    pathname: req.nextUrl.pathname,
+    pathname,
     host: req.headers.get('host') || '',
     referer: req.headers.get('referer') || '',
     country: req.headers.get('x-vercel-ip-country') || '',
@@ -93,7 +93,11 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
   // Agent check-in file (linked from the homepage and llms.txt): log every request, whatever its user agent,
   // because the point is to discover agents that BOT_UA_REGEX doesn't know yet
   if (pathname === AGENT_CHECK_IN_PATH) {
-    if (BOT_LOG_URL) logBotHit(req, event, 'agent_check_in')
+    if (BOT_LOG_URL) {
+      // Agents name themselves with ?agent=; logged as part of the path. Untrusted input: keep safe characters only
+      const agent = (req.nextUrl.searchParams.get('agent') || '').replace(/[^\w.-]+/g, '-').slice(0, 60)
+      logBotHit(req, event, 'agent_check_in', agent ? `${pathname}?agent=${agent}` : pathname)
+    }
     const res = NextResponse.next()
     // Served as a download, so browser agents hand it to their download tool instead of opening it in the tab
     res.headers.set('Content-Disposition', 'attachment; filename="check-in.txt"')
