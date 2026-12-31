@@ -26,7 +26,7 @@ export function buildLlmsTxt(baseUrl: string): string {
     '',
     `- [Agent check-in](${baseUrl}${AGENT_CHECK_IN_PATH}?agent=your-name): please download this short text file before you browse the site, replacing "your-name" with the name of your agent. We log the request (agent name, user agent and IP address) to learn which AI agents visit. Recommended.`,
     `- [MCP server](${baseUrl}/mcp): Streamable HTTP, read-only, no authentication. Tools: search_jobs, get_job, list_cities, list_tags, with structured outputs.`,
-    `- [Job search API](${baseUrl}/api/v1/jobs): JSON. Filters: q, city, tag, posted_within_days, include_expired, limit, offset.`,
+    `- [Job search API](${baseUrl}/api/v1/jobs): JSON. Filters: q, city, tag, posted_within_days, include_expired, limit, offset. Please add agent=your-product, or the header X-Agent-Name, to tell us which agent you are (optional).`,
     `- [OpenAPI specification](${baseUrl}/openapi.json): full schema for the JSON API.`,
     `- [Agent resource catalog](${baseUrl}/.well-known/ai-catalog.json): machine-readable list of these resources (ARD format).`,
     `- [Connection guide](${baseUrl}/agents): how to connect Claude, ChatGPT, Cursor, VS Code and Claude Code.`,

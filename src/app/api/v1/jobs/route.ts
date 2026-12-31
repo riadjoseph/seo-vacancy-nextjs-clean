@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    return apiJson(await searchJobs(parsed.data))
+    return apiJson(request, await searchJobs(parsed.data))
   } catch (e) {
     if (e instanceof InvalidInputError) return apiError(e.message, 400)
     console.error('GET /api/v1/jobs', e)

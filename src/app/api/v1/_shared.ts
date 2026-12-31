@@ -1,4 +1,6 @@
 // Helpers for the public, read-only JSON API (/api/v1/*).
+import { AGENT_NOTICE, claimedAgentName } from '@/lib/agent-check-in'
+
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -9,10 +11,14 @@ export const CORS_HEADERS = {
 const API_HEADERS = {
   ...CORS_HEADERS,
   'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=600',
+  // The notice below depends on it, and replies are cached
+  Vary: 'X-Agent-Name',
 }
 
-export function apiJson(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: API_HEADERS })
+/** JSON reply, with a notice asking for a name when the caller gave none. */
+export function apiJson(request: Request, data: object) {
+  const named = claimedAgentName(request.headers, new URL(request.url).searchParams)
+  return Response.json(named ? data : { notice: AGENT_NOTICE, ...data }, { headers: API_HEADERS })
 }
 
 export function apiError(message: string, status: number) {

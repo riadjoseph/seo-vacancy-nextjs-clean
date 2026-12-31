@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AGENT_NOTICE } from '@/lib/agent-check-in'
 import { BASE_URL, SITE_NAME } from '@/lib/jobs-api'
 import {
   cityListSchema,
@@ -20,6 +21,24 @@ function schema(s: z.ZodType) {
   void _ignored
   return rest
 }
+
+/** The API adds a notice to replies when the caller gave no name */
+function withNotice(s: z.ZodType) {
+  const { properties, ...rest } = schema(s) as { properties?: Record<string, unknown> }
+  return {
+    ...rest,
+    properties: {
+      ...properties,
+      notice: { type: 'string', description: 'Only present when the caller gave no agent name.', example: AGENT_NOTICE },
+    },
+  }
+}
+
+// Optional on every call: who is asking
+const agentParameters = [
+  { $ref: '#/components/parameters/AgentName' },
+  { $ref: '#/components/parameters/AgentNameHeader' },
+]
 
 const errorResponse = (description: string) => ({
   description,
@@ -51,6 +70,7 @@ const spec = {
     version: '1.1.0',
     description:
       'Public, read-only API for SEO, GEO and organic-growth jobs in Europe. No key required; CORS enabled. ' +
+      'Please identify your agent with ?agent=your-product or the X-Agent-Name header (optional). ' +
       `Please link job URLs and credit "${SITE_NAME}". An MCP server with the same data is available at ${BASE_URL}/mcp. ` +
       `Docs: ${BASE_URL}/agents`,
   },
@@ -76,6 +96,7 @@ const spec = {
           { name: 'include_expired', in: 'query', schema: { type: 'boolean', default: false } },
           { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: MAX_LIMIT, default: DEFAULT_LIMIT } },
           { name: 'offset', in: 'query', schema: { type: 'integer', minimum: 0, default: 0 }, description: 'Use next_offset from the previous page.' },
+          ...agentParameters,
         ],
         responses: {
           '200': {
@@ -96,7 +117,7 @@ const spec = {
       get: {
         operationId: 'getJob',
         summary: 'Get full job details',
-        parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+        parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }, ...agentParameters],
         responses: {
           '200': {
             description: 'The job (active or expired)',
@@ -111,6 +132,7 @@ const spec = {
       get: {
         operationId: 'listCities',
         summary: 'Cities with active jobs, most jobs first',
+        parameters: agentParameters,
         responses: {
           '200': {
             description: 'Cities',
@@ -129,6 +151,7 @@ const spec = {
       get: {
         operationId: 'listTags',
         summary: 'Specialisation tags with active job counts',
+        parameters: agentParameters,
         responses: {
           '200': {
             description: 'Tags',
@@ -147,12 +170,28 @@ const spec = {
     },
   },
   components: {
+    parameters: {
+      AgentName: {
+        name: 'agent',
+        in: 'query',
+        required: false,
+        schema: { type: 'string', maxLength: 200 },
+        description: 'Name of your product or agent, e.g. my-assistant. Optional, used for visitor statistics.',
+      },
+      AgentNameHeader: {
+        name: 'X-Agent-Name',
+        in: 'header',
+        required: false,
+        schema: { type: 'string', maxLength: 200 },
+        description: 'Same as the agent parameter, as a header.',
+      },
+    },
     schemas: {
       JobSummary: schema(jobSummarySchema),
-      JobDetail: schema(jobDetailSchema),
-      SearchResult: schema(searchResultSchema),
-      CityList: schema(cityListSchema),
-      TagList: schema(tagListSchema),
+      JobDetail: withNotice(jobDetailSchema),
+      SearchResult: withNotice(searchResultSchema),
+      CityList: withNotice(cityListSchema),
+      TagList: withNotice(tagListSchema),
       Error: schema(errorSchema),
     },
   },

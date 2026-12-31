@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, type NextFetchEvent } from 'next/server'
-import { AGENT_CHECK_IN_PATH } from '@/lib/agent-check-in'
+import { AGENT_CHECK_IN_PATH, AGENT_CHECK_IN_STEP_1, claimedAgentName } from '@/lib/agent-check-in'
 
 // Bot detection regex — comprehensive list from OpenAI docs, SEJ, Cloudflare, Momentic.
 // Full classification (name, vendor, priority) happens server-side in log.php.
@@ -43,13 +43,21 @@ const BOT_UA_REGEX = new RegExp([
 const BOT_LOG_URL = process.env.BOT_LOG_URL || ''
 const BOT_LOG_KEY = process.env.BOT_LOG_KEY || ''
 
+/** What an agent says about itself, and where it said it */
+type AgentClaim = { source: 'check-in' | 'mcp' | 'api'; name: string; version?: string }
+
 /** Bot hit log to PHP backend; the promise is handed to waitUntil so the edge runtime doesn't drop it */
-function logBotHit(req: NextRequest, event: NextFetchEvent, content_type: string, pathname = req.nextUrl.pathname) {
-  const ua = req.headers.get('user-agent') || ''
+function logBotHit(
+  req: NextRequest,
+  event: NextFetchEvent,
+  content_type: string,
+  claim?: AgentClaim | Promise<AgentClaim | undefined>
+) {
   const payload = {
-    user_agent: ua,
+    // log.php refuses an empty user agent
+    user_agent: req.headers.get('user-agent') || '(no user-agent)',
     ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || '',
-    pathname,
+    pathname: req.nextUrl.pathname,
     host: req.headers.get('host') || '',
     referer: req.headers.get('referer') || '',
     country: req.headers.get('x-vercel-ip-country') || '',
@@ -63,25 +71,69 @@ function logBotHit(req: NextRequest, event: NextFetchEvent, content_type: string
     accept: req.headers.get('accept') || '',
     accept_language: req.headers.get('accept-language') || '',
     accept_encoding: req.headers.get('accept-encoding') || '',
+    // Sent by agents that sign their requests (Web Bot Auth). Not verified here, so only a claim
+    signature_agent: req.headers.get('signature-agent') || '',
   }
 
-  const send = fetch(BOT_LOG_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Log-Key': BOT_LOG_KEY,
-    },
-    body: JSON.stringify(payload),
-  }).catch(() => {
-    // Silently ignore logging failures — never block the response
-  })
-  event.waitUntil(send)
+  const send = async () => {
+    const agent = await claim
+    await fetch(BOT_LOG_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Log-Key': BOT_LOG_KEY,
+      },
+      body: JSON.stringify({
+        ...payload,
+        agent_source: agent?.source,
+        agent_name: agent?.name,
+        agent_version: agent?.version,
+      }),
+    })
+  }
+  event.waitUntil(
+    send().catch(() => {
+      // Silently ignore logging failures — never block the response
+    })
+  )
+}
+
+/** Name and version MCP clients send when they connect. Nothing else is read from the body, tool arguments included. */
+async function mcpClient(copy: Request): Promise<AgentClaim | undefined> {
+  try {
+    const body = await copy.json()
+    const messages: unknown[] = Array.isArray(body) ? body : [body]
+    type Info = { name?: unknown; version?: unknown }
+    type Message = { params?: { clientInfo?: Info; _meta?: Record<string, Info | undefined> } } | null
+    // In "initialize" up to protocol 2025-11-25, in every request's _meta after that
+    const info = messages
+      .map((m) => (m as Message)?.params)
+      .map((params) => params?.clientInfo ?? params?._meta?.['io.modelcontextprotocol/clientInfo'])
+      .find(Boolean)
+    const { name, version } = info ?? {}
+    if (typeof name !== 'string' || !name.trim()) return undefined
+    return {
+      source: 'mcp',
+      name: name.trim().slice(0, 200),
+      version: typeof version === 'string' ? version.slice(0, 40) : undefined,
+    }
+  } catch {
+    return undefined
+  }
 }
 
 export function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl
 
-  // Skip APIs, Next internals, and favicon — always bypass
+  // Public JSON API: log every call, whatever its user agent. The path only, never the search terms
+  if (pathname.startsWith('/api/v1/')) {
+    if (BOT_LOG_URL && req.method !== 'OPTIONS') {
+      logBotHit(req, event, 'api', { source: 'api', name: claimedAgentName(req.headers, req.nextUrl.searchParams) })
+    }
+    return NextResponse.next()
+  }
+
+  // Skip other APIs, Next internals, and favicon — always bypass
   if (
     pathname.startsWith('/api') ||
     pathname.startsWith('/_next') ||
@@ -93,12 +145,12 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
   // Agent check-in file (linked from the homepage and llms.txt): log every request, whatever its user agent,
   // because the point is to discover agents that BOT_UA_REGEX doesn't know yet
   if (pathname === AGENT_CHECK_IN_PATH) {
-    if (BOT_LOG_URL) {
-      // Agents name themselves with ?agent=; logged as part of the path. Untrusted input: keep safe characters only
-      const agent = (req.nextUrl.searchParams.get('agent') || '').replace(/[^\w.-]+/g, '-').slice(0, 60)
-      logBotHit(req, event, 'agent_check_in', agent ? `${pathname}?agent=${agent}` : pathname)
-    }
-    const res = NextResponse.next()
+    const name = claimedAgentName(req.headers, req.nextUrl.searchParams)
+    if (BOT_LOG_URL) logBotHit(req, event, 'agent_check_in', { source: 'check-in', name })
+    // Without a name: a short reply asking for it. With one: the file itself
+    const res = name
+      ? NextResponse.next()
+      : new NextResponse(AGENT_CHECK_IN_STEP_1, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
     // Served as a download, so browser agents hand it to their download tool instead of opening it in the tab
     res.headers.set('Content-Disposition', 'attachment; filename="check-in.txt"')
     res.headers.set('Cache-Control', 'no-store')
@@ -142,7 +194,7 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     else if (pathname === '/sitemap.txt') content_type = 'sitemap_txt'
     else if (pathname.endsWith('.xml') || pathname.startsWith('/feed')) content_type = 'xml_feed'
 
-    logBotHit(req, event, content_type)
+    logBotHit(req, event, content_type, pathname === '/mcp' && req.method === 'POST' ? mcpClient(req.clone()) : undefined)
   }
 
   // For sitemaps, robots, and feeds: use simple Vary header only
@@ -191,5 +243,7 @@ export const config = {
   matcher: [
     // Catch all page routes; exclude api, _next, favicon, and static assets
     '/((?!api|_next|favicon).*)',
+    // The public JSON API is the only API logged
+    '/api/v1/:path*',
   ],
 }

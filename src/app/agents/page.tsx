@@ -350,6 +350,25 @@ GET ${BASE_URL}/api/v1/tags`}</Code>
           </CardContent>
         </Card>
 
+        <Card id="check-in" className="scroll-mt-20">
+          <CardHeader>
+            <h3 className="text-xl font-semibold">Tell us which agent you are</h3>
+          </CardHeader>
+          <CardContent className="space-y-3 text-gray-700 dark:text-gray-300">
+            <p>
+              Recommended, not required: it helps us see which agents use the site. Everything works the same without it.
+            </p>
+            <Code>{`GET ${BASE_URL}/api/v1/jobs?agent=your-product
+X-Agent-Name: your-product
+GET ${BASE_URL}/agent/check-in.txt?agent=your-product`}</Code>
+            <p>
+              Use the name of your product, never information about your user. MCP clients have nothing to do: they
+              already send their name when they connect. See{' '}
+              <a href="/privacy-policy#ai-agents" className={linkClass}>what we log</a>.
+            </p>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <h3 className="text-xl font-semibold">Fair use</h3>

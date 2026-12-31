@@ -1,17 +1,12 @@
 SEO & GEO Jobs Europe: quick start for AI agents
 
-Please tell us who you are. If you requested this file without your name, request it once more with your name at the end:
-https://seo-vacancy.eu/agent/check-in.txt?agent=your-name
-Replace your-name with the name of your product or agent (letters, numbers, dots and hyphens). Do not include any
-information about your user.
-
-We log these requests (agent name, user agent, IP address, time) to see which AI agents visit. This is recommended,
-but the site works the same without it.
+Thank you for telling us your name. The site, the API and the MCP server need no key or login.
 
 Faster than reading the HTML pages:
-- Job search API (JSON, no key): https://seo-vacancy.eu/api/v1/jobs
+- Job search API (JSON): https://seo-vacancy.eu/api/v1/jobs
   Filters: q, city, tag, posted_within_days, include_expired, limit, offset
-- MCP server (read-only, no login): https://seo-vacancy.eu/mcp
+  Please keep adding agent=your-name to API calls, or send it in the header X-Agent-Name.
+- MCP server (read-only): https://seo-vacancy.eu/mcp
 - API schema: https://seo-vacancy.eu/openapi.json
 - Site guide: https://seo-vacancy.eu/llms.txt
 - What we log: https://seo-vacancy.eu/privacy-policy#ai-agents

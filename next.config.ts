@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { AGENT_CHECK_IN_URL } from "./src/lib/agent-check-in";
 
 const nextConfig: NextConfig = {
   // A package-lock.json in the home folder made Turbopack pick the wrong workspace root.
@@ -17,6 +18,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // Tells AI agents that read headers where to say who they are (optional, see /agents#check-in)
+        source: '/:path*',
+        headers: [{ key: 'X-Agent-Check-In', value: AGENT_CHECK_IN_URL }],
+      },
+      {
+        // Not on HTML pages: Next.js sends its own Link header there (font and CSS preloads)
+        source: '/(api/v1/.*|mcp|llms\\.txt|llms\\.md|openapi\\.json)',
+        headers: [{ key: 'Link', value: `<${AGENT_CHECK_IN_URL}>; rel="https://seo-vacancy.eu/agents#check-in"` }],
+      },
       {
         // Cache static assets (images, fonts, etc.) for 1 year
         source: '/(.*)\\.(jpg|jpeg|png|gif|webp|svg|ico|woff|woff2|ttf|eot|otf)$',
