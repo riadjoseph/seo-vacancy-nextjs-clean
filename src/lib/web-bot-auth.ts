@@ -41,15 +41,16 @@ export type SignatureCheck = {
 
 /** null: the key exists but this runtime can't use it */
 type Keys = Map<string, WebBotVerifier | null>
-type KeyFile = { keys?: Keys; fetchedAt: number; triedAt: number; pending?: Promise<void> }
+type KeyFile = { keys?: Keys; fetchedAt: number; triedAt: number; pending?: Promise<void>; problem?: string }
 
 async function downloadKeys(host: string): Promise<unknown> {
   const res = await fetch(`https://${host}${HTTP_MESSAGE_SIGNATURES_DIRECTORY}`, {
+    headers: { Accept: 'application/http-message-signatures-directory+json, application/json' },
     redirect: 'manual',
     cache: 'no-store',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   })
-  if (res.status !== 200) throw new Error(`key file: HTTP ${res.status}`)
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`)
   const text = await res.text()
   if (text.length > MAX_KEY_FILE_CHARS) throw new Error('key file too large')
   return JSON.parse(text)
@@ -94,20 +95,23 @@ export function createSignatureChecker(signers: Record<string, number> = KNOWN_S
         .then((keys) => {
           file.keys = keys
           file.fetchedAt = Date.now()
+          file.problem = undefined
+        })
+        .catch((error: Error) => {
+          file.problem = error.name === 'TimeoutError' ? 'timeout' : error.message
         })
         .finally(() => {
           file.pending = undefined
         })
     }
-    let downloadFailed = false
-    await file.pending?.catch(() => {
-      downloadFailed = true
-    })
+    await file.pending
 
     const key = file.keys?.get(keyid)
     if (key !== undefined) return key // possibly from an older copy, still the signer's own key
     // Without a recent copy we can't say that the key doesn't exist
-    if (!file.keys || downloadFailed || Date.now() - file.fetchedAt > REFETCH_AFTER_MS) throw new Error('key file unavailable')
+    if (!file.keys || file.problem || Date.now() - file.fetchedAt > REFETCH_AFTER_MS) {
+      throw new Error(`key file unavailable (${file.problem ?? 'outdated'})`)
+    }
     return undefined
   }
 
@@ -164,8 +168,8 @@ export function createSignatureChecker(signers: Record<string, number> = KNOWN_S
                 key === null
                   ? { status: 'error', agent: host, reason: 'unsupported key type' }
                   : { status: 'failed', agent: host, reason: 'unknown key' }
-            } catch {
-              problem = { status: 'error', agent: host, reason: 'key file unavailable' }
+            } catch (error) {
+              problem = { status: 'error', agent: host, reason: (error as Error).message.slice(0, 100) }
             }
             return undefined
           },
