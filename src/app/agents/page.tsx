@@ -360,7 +360,11 @@ GET ${BASE_URL}/api/v1/tags`}</Code>
             </p>
             <Code>{`GET ${BASE_URL}/api/v1/jobs?agent=your-product
 X-Agent-Name: your-product
-GET ${BASE_URL}/agent/check-in.txt?agent=your-product`}</Code>
+GET ${BASE_URL}/agent/check-in.txt?agent=your-product
+GET ${BASE_URL}/job/{slug}/job.md?agent=your-product`}</Code>
+            <p>
+              Both ways work on every page and Markdown file, not just the API.
+            </p>
             <p>
               Use the name of your product, never information about your user. MCP clients have nothing to do: they
               already send their name when they connect. See{' '}

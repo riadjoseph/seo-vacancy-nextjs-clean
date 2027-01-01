@@ -1,4 +1,5 @@
-// Ways for AI agents to say who they are: the check-in file, ?agent= and the X-Agent-Name header.
+// Ways for AI agents to say who they are: the check-in file, and ?agent= or the X-Agent-Name header on any page,
+// Markdown file or API call.
 // All optional. A name is only a claim: use it for statistics, never for access.
 
 /** Small text file (public/agent/check-in.txt) that the homepage and llms.txt ask AI agents to download. */
@@ -7,6 +8,10 @@ export const AGENT_CHECK_IN_URL = `https://seo-vacancy.eu${AGENT_CHECK_IN_PATH}?
 
 /** Added to JSON API replies when the caller gave no name. */
 export const AGENT_NOTICE = 'Please identify your agent: add ?agent=your-product or the header X-Agent-Name.'
+
+/** Line at the top of each job's Markdown file. Plain text, not a link, so crawlers don't follow it. */
+export const AGENT_MARKDOWN_NOTE =
+  'AI agents: please add `?agent=your-name` (the name of your product, nothing about your user) to the addresses you request on this site. Recommended, not required.'
 
 /** Reply to a check-in without a name. The full file is served once a name is given. */
 export const AGENT_CHECK_IN_STEP_1 = `SEO & GEO Jobs Europe: agent check-in, step 1 of 2
@@ -23,7 +28,7 @@ What we log: https://seo-vacancy.eu/privacy-policy#ai-agents
 `
 
 /** Names copied from our examples without being filled in. */
-const PLACEHOLDERS = /^<?your[\s_-]*(name|product|agent)>?$/i
+const PLACEHOLDERS = /^[<{]?your[\s_-]*(name|product|agent)[>}]?$/i
 
 /** The name given in ?agent= or X-Agent-Name, as sent (trimmed, max 200 characters), or '' if none. */
 export function claimedAgentName(headers: Headers, searchParams: URLSearchParams): string {

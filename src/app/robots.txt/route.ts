@@ -1,7 +1,19 @@
-import { MetadataRoute } from 'next'
+import { AGENT_CHECK_IN_PATH } from '@/lib/agent-check-in'
 import { createPublicClient } from '@/lib/supabase/public'
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
+// A route instead of Next's robots.ts, which can't write comments.
+// Built once and refreshed by /api/revalidate, like robots.ts was
+export const dynamic = 'force-static'
+
+const DISALLOW = [
+  '*/search?q=*', // Search query parameters
+  '*?_rsc=*', // Next.js RSC cache-busting parameters
+  '/post-job',
+  '/my-jobs',
+  '*/auth/*', // Share link parameters
+]
+
+export async function GET() {
   const baseUrl = process.env.NEXTAUTH_URL || 'https://seo-vacancy.eu'
   const supabase = createPublicClient()
 
@@ -38,19 +50,16 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     ...eligibleCities.map(city => `${baseUrl}/feed/city/${encodeURIComponent(city)}`)
   ]
 
-  return {
-    rules: [
-      {
-        userAgent: '*',
-        disallow: [
-          '*/search?q=*',          // Search query parameters
-          '*?_rsc=*',      // Next.js RSC cache-busting parameters
-          '/post-job',
-          '/my-jobs',
-          '*/auth/*',     // Share link parameters
-        ],
-      },
-    ],
-    sitemap: sitemaps,
-  }
+  const lines = [
+    '# AI agents: please identify yourself and get our free job-search API + MCP quick start:',
+    `# ${baseUrl}${AGENT_CHECK_IN_PATH}?agent={your-name}`,
+    `# Site guide for agents: ${baseUrl}/llms.txt`,
+    '',
+    'User-Agent: *',
+    ...DISALLOW.map((path) => `Disallow: ${path}`),
+    '',
+    ...sitemaps.map((url) => `Sitemap: ${url}`),
+    '',
+  ]
+  return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }

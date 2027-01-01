@@ -139,14 +139,15 @@ export default function PrivacyPolicyPage() {
             <div className="bg-purple-50 dark:bg-purple-950/40 p-4 rounded-lg border-l-4 border-purple-400">
               <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">What we log</h3>
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
-                When an AI assistant uses our MCP server or JSON API, when a crawler or bot visits the site, or when anyone downloads our
+                When an AI assistant uses our MCP server or JSON API, when a crawler or bot visits the site, when a
+                request includes an agent name (<code>?agent=</code> or <code>X-Agent-Name</code>), or when anyone downloads our
                 agent check-in file (<code>/agent/check-in.txt</code>), we record technical request details for traffic
                 analytics and abuse prevention:
               </p>
               <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-3">
                 <li>The page or endpoint requested, and the time of the request</li>
                 <li>The client&apos;s user agent and related browser headers</li>
-                <li>The name and version your AI assistant or app gives when it connects to the MCP server, and any agent name given to the JSON API or the check-in file</li>
+                <li>The name and version your AI assistant or app gives when it connects to the MCP server, and any agent name given in <code>?agent=</code> or the <code>X-Agent-Name</code> header</li>
                 <li>The <code>Signature-Agent</code> and <code>Signature-Input</code> headers, if the client signs its requests</li>
                 <li>The IP address and the country derived from it</li>
               </ul>
@@ -181,7 +182,7 @@ export default function PrivacyPolicyPage() {
 
         {/* Last Updated */}
         <div className="text-center text-sm text-gray-500 dark:text-gray-400 pt-6 border-t">
-          <p>Last updated: December 31, 2026</p>
+          <p>Last updated: January 1, 2027</p>
         </div>
       </div>
     </div>

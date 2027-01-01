@@ -31,6 +31,7 @@ export function buildLlmsTxt(baseUrl: string): string {
     `- [Agent resource catalog](${baseUrl}/.well-known/ai-catalog.json): machine-readable list of these resources (ARD format).`,
     `- [Connection guide](${baseUrl}/agents): how to connect Claude, ChatGPT, Cursor, VS Code and Claude Code.`,
     `- Per-job Markdown: append \`/job.md\` to any active job URL, e.g. ${baseUrl}/job/{slug}/job.md`,
+    '- Your name on any request: add `?agent=your-name`, or the header `X-Agent-Name`, to any page or Markdown file too. Recommended.',
     '',
     '## Job listings',
     '',

@@ -45,7 +45,7 @@ const BOT_LOG_URL = process.env.BOT_LOG_URL || ''
 const BOT_LOG_KEY = process.env.BOT_LOG_KEY || ''
 
 /** What an agent says about itself, and where it said it */
-type AgentClaim = { source: 'check-in' | 'mcp' | 'api'; name: string; version?: string }
+type AgentClaim = { source: 'check-in' | 'mcp' | 'api' | 'page'; name: string; version?: string }
 
 /** Bot hit log to PHP backend; the promise is handed to waitUntil so the edge runtime doesn't drop it */
 function logBotHit(
@@ -208,8 +208,15 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
 
   // --- Bot logging (fire-and-forget) ---
   const ua = req.headers.get('user-agent') || ''
-  // Every /mcp request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…)
-  if (BOT_LOG_URL && ((pathname === '/mcp' && req.method !== 'OPTIONS') || isSigned(req) || BOT_UA_REGEX.test(ua))) {
+  // Pages, Markdown files, llms.txt…: ?agent= or X-Agent-Name, if given. This runs before the CDN cache, so cached
+  // replies are logged too
+  const pageAgent = pathname === '/mcp' ? '' : claimedAgentName(req.headers, req.nextUrl.searchParams)
+  // Every /mcp request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…).
+  // So does a request with an agent name, even with a normal Chrome user agent
+  if (
+    BOT_LOG_URL &&
+    ((pathname === '/mcp' && req.method !== 'OPTIONS') || pageAgent || isSigned(req) || BOT_UA_REGEX.test(ua))
+  ) {
     // Classify content type for response size estimation
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
@@ -221,7 +228,11 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     else if (pathname === '/sitemap.txt') content_type = 'sitemap_txt'
     else if (pathname.endsWith('.xml') || pathname.startsWith('/feed')) content_type = 'xml_feed'
 
-    logBotHit(req, event, content_type, pathname === '/mcp' && req.method === 'POST' ? mcpClient(req.clone()) : undefined)
+    let claim: AgentClaim | Promise<AgentClaim | undefined> | undefined
+    if (pathname === '/mcp' && req.method === 'POST') claim = mcpClient(req.clone())
+    else if (pageAgent) claim = { source: 'page', name: pageAgent }
+
+    logBotHit(req, event, content_type, claim)
   }
 
   // For sitemaps, robots, and feeds: use simple Vary header only
