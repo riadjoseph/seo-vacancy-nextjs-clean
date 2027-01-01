@@ -28,6 +28,19 @@ export function buildArdManifest() {
         ],
       },
       {
+        identifier: 'urn:air:seo-vacancy.eu:a2a:jobs',
+        displayName: `${SITE_NAME} A2A agent`,
+        type: 'application/a2a-agent-card+json',
+        url: `${BASE_URL}/.well-known/agent-card.json`,
+        description: 'A2A 1.0 agent (JSON-RPC, no auth): send a sentence or exact filters, get matching SEO and GEO jobs in Europe.',
+        tags,
+        capabilities: ['search_jobs', 'get_job'],
+        representativeQueries: [
+          'technical SEO jobs in Berlin from the last two weeks',
+          'GEO jobs in London',
+        ],
+      },
+      {
         identifier: 'urn:air:seo-vacancy.eu:api:jobs',
         displayName: `${SITE_NAME} job search API`,
         type: 'application/vnd.oai.openapi+json',

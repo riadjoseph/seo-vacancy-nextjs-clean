@@ -130,6 +130,11 @@ export async function searchJobs(params: SearchInput): Promise<SearchResult> {
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1)
 
+  // Past the last job the database answers with an error and no total: an empty page is the right answer
+  if (error?.code === 'PGRST103' && offset > 0) {
+    const { total } = await searchJobs({ ...params, offset: 0, limit: 1 })
+    return { total, offset, limit, next_offset: null, jobs: [] }
+  }
   if (error) throw new Error(`Job search failed: ${error.message}`)
 
   const jobs = (data as ListRow[]).map(toSummary)

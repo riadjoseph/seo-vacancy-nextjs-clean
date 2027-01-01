@@ -1,7 +1,7 @@
 // API catalog (RFC 9727) in Linkset format (RFC 9264): lists the site's APIs, where each is
 // described for machines (service-desc) and people (service-doc), and its health check (status).
 import { BASE_URL } from '@/lib/jobs-api'
-import { EMPLOYER_MCP_LIVE, EMPLOYER_MCP_URL, PUBLIC_MCP_URL } from '@/lib/agents-status'
+import { EMPLOYER_MCP_LIVE, EMPLOYER_MCP_URL, PUBLIC_AGENT_URL, PUBLIC_MCP_URL } from '@/lib/agents-status'
 
 export const dynamic = 'force-static'
 
@@ -21,6 +21,12 @@ const catalog = {
       'service-desc': [
         { href: `${PUBLIC_MCP_URL}/server-card`, type: 'application/mcp-server-card+json' },
       ],
+      'service-doc': serviceDoc,
+      status,
+    },
+    {
+      anchor: PUBLIC_AGENT_URL,
+      'service-desc': [{ href: `${BASE_URL}/.well-known/agent-card.json`, type: 'application/json' }],
       'service-doc': serviceDoc,
       status,
     },

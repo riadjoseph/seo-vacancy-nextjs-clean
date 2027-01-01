@@ -389,6 +389,27 @@ GET ${BASE_URL}/api/v1/tags`}</Code>
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader>
+            <h3 className="text-xl font-semibold">A2A agent and Markdown pages</h3>
+          </CardHeader>
+          <CardContent className="space-y-3 text-gray-700 dark:text-gray-300">
+            <p>
+              Agents that speak A2A 1.0 can send one sentence, or exact filters, and get matching jobs back. The{' '}
+              <a href="/.well-known/agent-card.json" className={linkClass}>agent card</a> says how.
+            </p>
+            <Code>{`curl ${BASE_URL}/a2a -H "Content-Type: application/json" -H "A2A-Version: 1.0" -d '{
+  "jsonrpc": "2.0", "id": 1, "method": "SendMessage",
+  "params": { "message": { "messageId": "1", "role": "ROLE_USER",
+    "parts": [{ "text": "technical SEO jobs in Berlin" }] } }
+}'`}</Code>
+            <p>
+              The homepage and the job, city, specialisation and blog pages also come as Markdown, at the same address,
+              when a request has the header <code>Accept: text/markdown</code>.
+            </p>
+          </CardContent>
+        </Card>
+
         <Card id="check-in" className="scroll-mt-20">
           <CardHeader>
             <h3 className="text-xl font-semibold">Tell us which agent you are</h3>

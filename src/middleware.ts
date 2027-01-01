@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, type NextFetchEvent } from 'next/server'
 import { AGENT_CHECK_IN_PATH, AGENT_CHECK_IN_STEP_1, claimedAgentName } from '@/lib/agent-check-in'
+import { DISCOVERY_LINKS, hasMarkdown, needsHtml, prefersMarkdown } from '@/lib/markdown-pages'
 import type { SignatureCheck } from '@/lib/web-bot-auth'
 
 // Bot detection regex — comprehensive list from OpenAI docs, SEJ, Cloudflare, Momentic.
@@ -50,6 +51,7 @@ const AGENT_CATALOGS = new Set([
   '/.well-known/ai-catalog.json',
   '/.well-known/ard.json',
   '/.well-known/api-catalog',
+  '/.well-known/agent-card.json',
   '/.well-known/agent-skills/index.json',
   '/.well-known/mcp/server-card.json',
   '/.well-known/poppy.json',
@@ -214,6 +216,18 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     return NextResponse.next()
   }
 
+  // Built for the Markdown versions of pages below, not an address of its own
+  if (pathname === '/markdown' || pathname.startsWith('/markdown/')) {
+    return new NextResponse('Not found', { status: 404 })
+  }
+
+  // Same address, two versions: Markdown for agents that ask for it in the Accept header, HTML for everyone else
+  const asMarkdown =
+    hasMarkdown(pathname) &&
+    (req.method === 'GET' || req.method === 'HEAD') &&
+    prefersMarkdown(req.headers.get('accept')) &&
+    !needsHtml(pathname, req.nextUrl.searchParams)
+
   // Pass pathname to server components (used by Footer for context-aware city links)
   const requestHeaders = new Headers(req.headers)
   requestHeaders.set('x-pathname', pathname)
@@ -224,9 +238,10 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
   // Pages, Markdown files, llms.txt…: ?agent= or X-Agent-Name, if given. This runs before the CDN cache, so cached
   // replies are logged too
   const pageAgent = pathname === '/mcp' ? '' : claimedAgentName(req.headers, req.nextUrl.searchParams)
-  // Every /mcp and agent search request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…).
+  // Every /mcp, /a2a and agent search request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…).
   // So does a request with an agent name, even with a normal Chrome user agent
-  const isAgentOnly = pathname === '/mcp' || pathname === AGENT_SEARCH_PATH
+  // and a request for Markdown
+  const isAgentOnly = pathname === '/mcp' || pathname === '/a2a' || pathname === AGENT_SEARCH_PATH || asMarkdown
   if (
     BOT_LOG_URL &&
     ((isAgentOnly && req.method !== 'OPTIONS') || pageAgent || isSigned(req) || BOT_UA_REGEX.test(ua))
@@ -234,9 +249,10 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     // Classify content type for response size estimation
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
+    else if (pathname === '/a2a') content_type = 'a2a'
     else if (pathname === '/openapi.json') content_type = 'openapi'
     else if (AGENT_CATALOGS.has(pathname)) content_type = 'ard'
-    else if (pathname.endsWith('.md') || pathname === AGENT_SEARCH_PATH) content_type = 'markdown'
+    else if (pathname.endsWith('.md') || pathname === AGENT_SEARCH_PATH || asMarkdown) content_type = 'markdown'
     else if (pathname === '/llms.txt' || pathname === '/llms.md') content_type = 'llms_txt'
     else if (pathname === '/robots.txt') content_type = 'robots_txt'
     else if (pathname === '/sitemap.txt') content_type = 'sitemap_txt'
@@ -247,6 +263,13 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
     else if (pageAgent) claim = { source: 'page', name: pageAgent }
 
     logBotHit(req, event, content_type, claim)
+  }
+
+  // The Markdown route sets its own headers
+  if (asMarkdown) {
+    const url = req.nextUrl.clone()
+    url.pathname = pathname === '/' ? '/markdown' : `/markdown${pathname}`
+    return NextResponse.rewrite(url)
   }
 
   // For sitemaps, robots, and feeds: use simple Vary header only
@@ -287,6 +310,9 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
   } else if (!existingVary) {
     res.headers.set('Vary', 'Accept-Encoding')
   }
+
+  // Next.js adds its own Link header (font and CSS preloads)
+  if (pathname === '/') res.headers.append('Link', DISCOVERY_LINKS)
 
   return res
 }

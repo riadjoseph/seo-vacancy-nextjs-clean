@@ -5,7 +5,7 @@ import { AGENT_CHECK_IN_PATH } from '@/lib/agent-check-in'
 import { TAGS } from '@/lib/jobs-schema'
 import { createTagSlug } from '@/utils/tagUtils'
 
-const POLICY_VERSION = '2026-12-31'
+const POLICY_VERSION = '2027-01-01'
 
 const CITIES = ['London', 'Berlin', 'Amsterdam', 'Paris', 'Barcelona', 'Madrid', 'Munich', 'Stockholm', 'Frankfurt']
 
@@ -31,9 +31,11 @@ export function buildLlmsTxt(baseUrl: string): string {
     `- [Agent resource catalog](${baseUrl}/.well-known/ai-catalog.json): machine-readable list of these resources (ARD format).`,
     `- [API catalog](${baseUrl}/.well-known/api-catalog): the same APIs in the standard RFC 9727 format.`,
     `- [Search in Markdown](${baseUrl}/.well-known/search?q=technical+seo+jobs+in+berlin): put a sentence or keywords in q, get a Markdown list of jobs.`,
+    `- [A2A agent](${baseUrl}/.well-known/agent-card.json): for agents that speak A2A 1.0. Send a sentence or exact filters to ${baseUrl}/a2a, get matching jobs back.`,
     `- [Agent skill](${baseUrl}/.well-known/agent-skills/search-seo-jobs/SKILL.md): how to search and present these jobs.`,
     `- [Connection guide](${baseUrl}/agents): how to connect Claude, ChatGPT, Cursor, VS Code and Claude Code.`,
     `- Per-job Markdown: append \`/job.md\` to any active job URL, e.g. ${baseUrl}/job/{slug}/job.md`,
+    '- Any page in Markdown: the homepage, job, city, specialisation and blog pages answer in Markdown when you send the header `Accept: text/markdown`.',
     '- Your name on any request: add `?agent=your-name`, or the header `X-Agent-Name`, to any page or Markdown file too. Recommended.',
     '',
     '## Job listings',

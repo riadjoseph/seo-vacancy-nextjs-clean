@@ -3,7 +3,7 @@ import type { JobFilters } from '@/lib/job-query'
 import type { JobSummary } from '@/lib/jobs-schema'
 
 /** Keeps text from a job ad from being read as Markdown or breaking out of its line */
-function inline(text: string): string {
+export function inline(text: string): string {
   return text.replace(/\s+/g, ' ').trim().replace(/[\\`*_[\]<>|#]/g, '\\$&')
 }
 
