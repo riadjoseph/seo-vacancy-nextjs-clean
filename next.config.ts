@@ -2,9 +2,6 @@ import type { NextConfig } from "next";
 import path from "path";
 import { AGENT_CHECK_IN_URL } from "./src/lib/agent-check-in";
 
-// Pages with a Markdown version at the same address (see src/lib/markdown-pages.ts)
-const MARKDOWN_PAGES = ['/', '/agents', '/blog', '/blog/:slug', '/job/:slug', '/jobs/:kind(city|tag)/:name'];
-
 const nextConfig: NextConfig = {
   // A package-lock.json in the home folder made Turbopack pick the wrong workspace root.
   turbopack: {
@@ -31,17 +28,6 @@ const nextConfig: NextConfig = {
         source: '/(api/v1/.*|mcp|llms\\.txt|llms\\.md|openapi\\.json)',
         headers: [{ key: 'Link', value: `<${AGENT_CHECK_IN_URL}>; rel="https://seo-vacancy.eu/agents#check-in"` }],
       },
-      // Next.js overwrites the Vary header of HTML pages, also the one set in the middleware, so "Accept" is added here
-      // to Next's own list. Only Vercel applies it: "next start" drops it.
-      ...MARKDOWN_PAGES.map((source) => ({
-        source,
-        headers: [
-          {
-            key: 'Vary',
-            value: 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept',
-          },
-        ],
-      })),
       {
         // Cache static assets (images, fonts, etc.) for 1 year
         source: '/(.*)\\.(jpg|jpeg|png|gif|webp|svg|ico|woff|woff2|ttf|eot|otf)$',
