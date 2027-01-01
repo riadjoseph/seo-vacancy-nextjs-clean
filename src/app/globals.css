@@ -91,6 +91,10 @@
   .rich-article p {
     @apply my-4;
   }
+  /* Ads are often pasted as plain text: keep their line breaks */
+  .rich-article.user-text p {
+    white-space: pre-line;
+  }
   .rich-article ul {
     @apply my-4 list-disc pl-6 space-y-2;
   }

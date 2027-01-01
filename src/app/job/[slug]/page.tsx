@@ -19,6 +19,7 @@ import {
   Building2
 } from 'lucide-react'
 import { createTagSlug } from '@/utils/tagUtils'
+import { jsonLd } from '@/lib/json-ld'
 import { SHOW_JOB_DESCRIPTION } from '@/config/features'
 import { getPageContext } from '@/lib/page-context'
 import { CITY_LOOKUP } from '@/data/cityClusters'
@@ -26,6 +27,19 @@ import type { Tables } from '@/lib/supabase/types'
 
 
 type Job = Tables<'jobs'>
+
+// schema.org values for the categories of the post-a-job form
+const EMPLOYMENT_TYPES: Record<string, string> = {
+  'Full-time permanent': 'FULL_TIME',
+  'Part-time permanent': 'PART_TIME',
+  'Remote freelance': 'CONTRACTOR',
+  'On-premise freelance': 'CONTRACTOR',
+  'Contract (fixed-term)': 'TEMPORARY',
+  Consultancy: 'CONTRACTOR',
+  Internship: 'INTERN',
+  'Agency positions': 'OTHER',
+}
+const CURRENCY_CODES: Record<string, string> = { '€': 'EUR', $: 'USD', '£': 'GBP' }
 
 // Cache this page for 30 days (matches job lifetime)
 // Next.js will regenerate it every 30 days or when you manually purge
@@ -162,6 +176,10 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
 
   const baseUrl = process.env.NEXTAUTH_URL || 'https://seo-vacancy.eu'
 
+  // Only jobs posted by an employer have an owner; imported jobs don't.
+  const isEmployerPost = Boolean(job.user_id)
+  const showDescription = Boolean(job.description?.trim()) && (isEmployerPost || SHOW_JOB_DESCRIPTION)
+
   // Generate breadcrumbs
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: 'SEO Jobs', href: '/' }
@@ -266,15 +284,27 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
             </Card>
           )}
 
-          {SHOW_JOB_DESCRIPTION && (
+          {showDescription && (
             <Card>
               <CardHeader>
                 <h2 className="text-xl font-semibold">Job Description</h2>
               </CardHeader>
               <CardContent itemProp="description">
-                <ExpandableJobDescription
-                  description={job.description || 'No description available.'}
-                />
+                {isEmployerPost ? (
+                  <div className="rich-article user-text">
+                    <ReactMarkdown
+                      components={{
+                        // The page already has its h1
+                        h1: ({children}) => <h2>{children}</h2>,
+                        a: ({href, children}) => <a href={href} rel="nofollow ugc noopener">{children}</a>,
+                      }}
+                    >
+                      {job.description}
+                    </ReactMarkdown>
+                  </div>
+                ) : (
+                  <ExpandableJobDescription description={job.description} />
+                )}
               </CardContent>
             </Card>
           )}
@@ -415,7 +445,7 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
       )}
       
       {/* JSON-LD Structured Data — only render when description is visible */}
-      {SHOW_JOB_DESCRIPTION && (() => {
+      {showDescription && (() => {
         // Build JobPosting schema, optionally adding baseSalary if shown on page
         const hasSalary = job.hide_salary !== true && (job.salary_min !== null || job.salary_max !== null)
         const schema: Record<string, unknown> = {
@@ -430,19 +460,20 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
           },
           datePosted: job.created_at,
           validThrough: job.expires_at,
-          employmentType: "FULL_TIME",
+          employmentType: EMPLOYMENT_TYPES[job.category] ?? 'FULL_TIME',
           hiringOrganization: {
             "@type": "Organization",
             name: job.company_name,
+            ...(job.company_logo?.startsWith('https://') && { logo: job.company_logo }),
           },
-          jobLocation: job.city ? {
+          ...(job.city === 'Remote' && { jobLocationType: 'TELECOMMUTE' }),
+          jobLocation: job.city && job.city !== 'Remote' ? {
             "@type": "Place",
             address: {
               "@type": "PostalAddress",
               addressLocality: job.city,
             },
           } : undefined,
-          industry: job.category,
         }
 
         if (hasSalary) {
@@ -458,7 +489,7 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
             "@type": "MonetaryAmount",
             value,
           }
-          if (job.salary_currency) baseSalary.currency = job.salary_currency
+          if (job.salary_currency) baseSalary.currency = CURRENCY_CODES[job.salary_currency] ?? job.salary_currency
 
           schema.baseSalary = baseSalary
         }
@@ -466,7 +497,7 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
         return (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+            dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
           />
         )
       })()}
@@ -508,7 +539,7 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
           return (
             <script
               type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+              dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
             />
           )
         }
@@ -520,7 +551,7 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
+          __html: jsonLd(breadcrumbSchema),
         }}
       />
       
