@@ -168,6 +168,24 @@ const spec = {
         },
       },
     },
+    '/api/v1/status': {
+      get: {
+        operationId: 'getStatus',
+        summary: 'Health check',
+        responses: {
+          '200': {
+            description: 'The API is working',
+            content: {
+              'application/json': {
+                schema: { type: 'object', properties: { status: { type: 'string', enum: ['ok'] } }, required: ['status'] },
+                example: { status: 'ok' },
+              },
+            },
+          },
+          '503': errorResponse('The job database is not answering'),
+        },
+      },
+    },
   },
   components: {
     parameters: {

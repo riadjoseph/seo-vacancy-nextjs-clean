@@ -103,10 +103,6 @@ Filters: `q`, `city`, `tag`, `posted_within_days`, `include_expired`, `limit`, `
 
 Full policy: [llms.txt](https://seo-vacancy.eu/llms.txt).
 
-### Coming soon
-
-Post and manage jobs from your own AI assistant (employer MCP server).
-
 ## Under the hood
 
 New and expired job pages are submitted to search engines instantly via [IndexNow](https://www.indexnow.org/).

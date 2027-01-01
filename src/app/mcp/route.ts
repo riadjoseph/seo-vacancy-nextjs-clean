@@ -4,6 +4,7 @@
 import { createMcpHandler } from 'mcp-handler'
 import { BASE_URL, SITE_NAME } from '@/lib/jobs-api'
 import { MCP_CORS_HEADERS, registerReadTools, withCors } from '@/lib/mcp-read-tools'
+import serverJson from '../../../server.json'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -13,7 +14,7 @@ const mcpHandler = createMcpHandler(
     registerReadTools(server)
   },
   {
-    serverInfo: { name: 'seo-vacancy-eu', version: '1.1.0' },
+    serverInfo: { name: 'seo-vacancy-eu', version: serverJson.version },
     instructions:
       `${SITE_NAME} (seo-vacancy.eu) is a curated job board for SEO, GEO (generative engine optimisation) ` +
       'and organic-growth roles in Europe. Use search_jobs to find roles (city and tag filters work better than ' +

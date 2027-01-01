@@ -10,4 +10,12 @@ export function employerResourceMetadata(req: Request): Response {
   return protectedResourceHandler({ authServerUrls: [AUTH_ISSUER], resourceUrl })(req)
 }
 
+/** For the site-wide addresses while nothing open to the public needs a sign-in */
+export function noSignIn(): Response {
+  return Response.json(
+    { error: 'This site has no sign-in for agents. The API and the MCP server are open.' },
+    { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } }
+  )
+}
+
 export const metadataOptions = metadataCorsOptionsRequestHandler()

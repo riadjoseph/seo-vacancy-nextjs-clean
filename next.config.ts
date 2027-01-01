@@ -49,8 +49,8 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Cache API routes for shorter duration (5 minutes)
-        source: '/api/:path*',
+        // Cache API routes for shorter duration (5 minutes). Not the health check: it sets its own, and this would win
+        source: '/api/((?!v1/status$).*)',
         headers: [
           {
             key: 'Cache-Control',

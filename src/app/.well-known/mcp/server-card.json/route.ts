@@ -1,5 +1,5 @@
-// MCP server card, referenced from the ARD catalog. Same document as the
-// official MCP Registry entry (server.json at the repo root).
+// MCP server card in the MCP Registry's format (server.json at the repo root), kept for clients that know this
+// address. The catalogs list the current format, /mcp/server-card.
 import serverJson from '../../../../../server.json'
 
 export const dynamic = 'force-static'

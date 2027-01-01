@@ -107,6 +107,8 @@ const JobBasicInfo = ({ formData, handleChange, handleCityChange, errors = {} }:
       <div>
         <Label className="block text-sm font-medium mb-2">Company Logo URL</Label>
         <Input
+          required
+          type="url"
           name="company_logo"
           value={formData.company_logo}
           onChange={handleChange}

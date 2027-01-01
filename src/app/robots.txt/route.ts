@@ -46,7 +46,6 @@ export async function GET() {
     `${baseUrl}/sitemap.xml`,
     `${baseUrl}/sitemap.txt`,
     `${baseUrl}/feed.xml`,
-    `${baseUrl}/llms.txt`,
     ...eligibleCities.map(city => `${baseUrl}/feed/city/${encodeURIComponent(city)}`)
   ]
 
@@ -56,6 +55,10 @@ export async function GET() {
     `# Site guide for agents: ${baseUrl}/llms.txt`,
     '',
     'User-Agent: *',
+    // contentsignals.org: search results, AI answers and AI training are all welcome, as llms.txt says
+    'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
+    // Search for agents: an exception to the search rule below
+    'Allow: /.well-known/search',
     ...DISALLOW.map((path) => `Disallow: ${path}`),
     '',
     ...sitemaps.map((url) => `Sitemap: ${url}`),

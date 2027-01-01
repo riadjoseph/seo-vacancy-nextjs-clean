@@ -25,19 +25,25 @@ export function AiAssistantsSection() {
           </ul>
         </div>
         <div>
-          <h3 className="font-semibold mb-2">
-            Hiring{' '}
-            {!EMPLOYER_MCP_LIVE && (
-              <span className="ml-1 rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900/40 dark:text-orange-200">
-                Coming soon
-              </span>
-            )}
-          </h3>
-          <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-            <li>&ldquo;Post this job ad on seo-vacancy.eu.&rdquo; Your assistant fills in the form and shows you a preview first.</li>
-            <li>List, edit or close your listings by asking.</li>
-            <li>Sign up with Google, LinkedIn or email when your assistant connects.</li>
-          </ul>
+          <h3 className="font-semibold mb-2">Hiring</h3>
+          {EMPLOYER_MCP_LIVE ? (
+            <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+              <li>&ldquo;Post this job ad on seo-vacancy.eu.&rdquo; Your assistant fills in the form and shows you a preview first.</li>
+              <li>List, edit or close your listings by asking.</li>
+              <li>Sign up with Google, LinkedIn or email when your assistant connects.</li>
+            </ul>
+          ) : (
+            <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+              <li>
+                Post your job for free with our <Link href="/post-job" className={linkClass}>short form</Link>.
+              </li>
+              <li>
+                Your assistant can help you write the ad: see{' '}
+                <Link href="/agents#employers" className={linkClass}>what to include</Link>.
+              </li>
+              <li>Sign in with Google, LinkedIn or email.</li>
+            </ul>
+          )}
         </div>
       </div>
       <p className="mt-6">

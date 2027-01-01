@@ -6,6 +6,7 @@ import { Navigation } from '@/components/Navigation';
 import { Footer } from '@/components/Footer';
 import { Toaster } from 'sonner';
 import { LazyAnalytics, LazyBuyMeACoffee, LazyCookieConsent } from '@/components/ClientWidgets';
+import { WebMcpTools } from '@/components/WebMcpTools';
 import { Analytics } from "@vercel/analytics/next";
 import { PostHogProvider } from './posthog-provider';
 import Script from 'next/script';
@@ -67,6 +68,13 @@ export default async function RootLayout({
         {/* Agent discovery: ARD catalog (Lighthouse reads rel="ai-catalog"; ARD 1.0 also defines rel="ard") */}
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />
         <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json" />
+        {/* RFC 9727 API catalog */}
+        <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
+        {/* Search for Agents: {query} is a placeholder the agent fills in */}
+        <meta name="agent:instructions" content="Use this search to find SEO and GEO jobs in Europe with keywords or a plain sentence, instead of crawling pages. Results are in Markdown." />
+        <meta name="agent:endpoint" content="https://seo-vacancy.eu/.well-known/search?q={query}" />
+        <meta name="agent:method" content="GET" />
+        <meta name="agent:documentation" content="https://seo-vacancy.eu/agents#api" />
         {/* Consent Mode v2 — must run before the GA script loads */}
         <Script id="consent-default" strategy="beforeInteractive">
           {`
@@ -93,6 +101,7 @@ export default async function RootLayout({
               <Footer />
             </div>
             <Toaster />
+            <WebMcpTools />
             {/* Lazy load analytics to avoid blocking initial render */}
             <LazyAnalytics />
             <Analytics />

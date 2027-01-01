@@ -2,15 +2,21 @@ import Link from 'next/link'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Breadcrumbs, generateBreadcrumbSchema, type BreadcrumbItem } from '@/components/ui/breadcrumbs'
 import { EMPLOYER_MCP_LIVE, EMPLOYER_MCP_URL, PUBLIC_MCP_URL } from '@/lib/agents-status'
+import { CATEGORY_NAMES, CURRENCIES, DURATIONS } from '@/lib/job-posting'
+import { TAGS } from '@/lib/jobs-schema'
+import { MIN_DESCRIPTION_WORDS } from '@/utils/jobValidation'
 
 const BASE_URL = 'https://seo-vacancy.eu'
 const MCP_URL = PUBLIC_MCP_URL
 const linkClass = 'text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline'
 
 export const metadata = {
-  title: 'SEO Jobs for AI Agents: Search & Post Jobs via MCP',
-  description:
-    'Connect Claude, ChatGPT, Cursor or any AI agent to live SEO & GEO jobs in Europe. Search for free with no key, and let employers post and manage listings from their assistant.',
+  title: EMPLOYER_MCP_LIVE
+    ? 'SEO Jobs for AI Agents: Search & Post Jobs via MCP'
+    : 'SEO Jobs for AI Agents: Search Live Jobs via MCP',
+  description: EMPLOYER_MCP_LIVE
+    ? 'Connect Claude, ChatGPT, Cursor or any AI agent to live SEO & GEO jobs in Europe. Search for free with no key, and let employers post and manage listings from their assistant.'
+    : 'Connect Claude, ChatGPT, Cursor or any AI agent to live SEO & GEO jobs in Europe. Free MCP server and JSON API, no key required.',
   alternates: { canonical: '/agents' },
   openGraph: {
     title: 'SEO & GEO Jobs Europe for AI Agents',
@@ -52,11 +58,12 @@ const employerTools = [
 
 const employerFields = [
   'Job title, company name and city (or “Remote”)',
-  'A real description of at least 50 words: role, responsibilities, requirements, benefits',
-  'Contract type and 1–5 SEO specialisations (Technical SEO, Local SEO, GEO…)',
-  'The apply link: your careers page or ATS URL',
+  'Your company logo: the web address of the image, starting with https://',
+  `A real description of at least ${MIN_DESCRIPTION_WORDS} words, in full sentences that make sense together: role, responsibilities, requirements, benefits`,
+  'Contract type and 1–5 SEO specialisations (Technical SEO, Content SEO, Local SEO…)',
+  'The apply link: your careers page or ATS URL, not an email address',
   'A yearly salary range, unless you choose to hide it',
-  'Optional: logo URL, company info, FAQ, start date and duration (14–90 days, default 30)',
+  `Optional: company info, FAQ, start date and duration (${DURATIONS.join(', ')} days; default 30)`,
 ]
 
 const employerPrompts = [
@@ -66,13 +73,24 @@ const employerPrompts = [
   'Close my Technical SEO Lead listing, we have hired.',
 ]
 
-function ComingSoon() {
-  return (
-    <span className="ml-2 align-middle rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900/40 dark:text-orange-200">
-      Coming soon
-    </span>
-  )
-}
+/** While employers can't post from their assistant, it can still prepare the ad */
+const prepareAdPrompt = `Turn the job ad below into a listing for seo-vacancy.eu. Give me one block per field, in this order, so I can paste each one into the form:
+
+- Job title
+- Hiring company name
+- Company logo: web address of the image, starting with https://
+- Location: one city, or Remote
+- Description: at least ${MIN_DESCRIPTION_WORDS} words in full sentences that make sense together, covering the role, responsibilities, requirements and benefits
+- SEO specialisations, 1 to 5 of: ${TAGS.join('; ')}
+- Category, one of: ${CATEGORY_NAMES.join('; ')}
+- Application URL: a web link, not an email address
+- Salary: yearly minimum and maximum, and the currency (${CURRENCIES.join(', ')})
+- Optional: about the company, FAQ, start date, duration in days (${DURATIONS.join(', ')})
+
+Use only facts from the ad. Don't invent or estimate anything: if the logo, city, category, salary or application link is missing, ask me. If the pay is per day or per hour, don't convert it: write it in the description and tell me to hide the salary.
+
+Job ad:
+[paste the ad here]`
 
 export default function AgentsPage() {
   const items: BreadcrumbItem[] = [{ label: 'SEO Jobs', href: '/' }, { label: 'For AI Agents' }]
@@ -81,7 +99,9 @@ export default function AgentsPage() {
     '@context': 'https://schema.org',
     '@type': 'WebAPI',
     name: 'SEO & GEO Jobs Europe API',
-    description: 'MCP servers and JSON API for SEO and GEO jobs in Europe: free read-only search, and authenticated job posting for employers.',
+    description: EMPLOYER_MCP_LIVE
+      ? 'MCP servers and JSON API for SEO and GEO jobs in Europe: free read-only search, and authenticated job posting for employers.'
+      : 'Free, read-only MCP server and JSON API for SEO and GEO jobs in Europe.',
     url: `${BASE_URL}/agents`,
     documentation: `${BASE_URL}/openapi.json`,
     isAccessibleForFree: true,
@@ -98,8 +118,14 @@ export default function AgentsPage() {
       <h1 className="text-3xl font-bold mb-4">SEO &amp; GEO jobs for AI agents</h1>
       <p className="text-lg text-gray-700 dark:text-gray-300 mb-6">
         Use SEO &amp; GEO Jobs Europe from Claude, ChatGPT, Cursor or any assistant that supports the{' '}
-        <strong>Model Context Protocol (MCP)</strong>. Job seekers can search every listing for free. Employers can
-        post and manage their jobs just by asking.
+        <strong>Model Context Protocol (MCP)</strong>. Job seekers can search every listing for free.{' '}
+        {EMPLOYER_MCP_LIVE ? (
+          'Employers can post and manage their jobs just by asking.'
+        ) : (
+          <>
+            Hiring? <Link href="/post-job" className={linkClass}>Post your job for free</Link> on the website.
+          </>
+        )}
       </p>
 
       <div className="grid gap-4 md:grid-cols-2 mb-10">
@@ -110,11 +136,11 @@ export default function AgentsPage() {
           </p>
         </a>
         <a href="#employers" className="block rounded-lg border p-4 hover:bg-muted/50">
-          <p className="font-semibold mb-1">
-            Post jobs →{!EMPLOYER_MCP_LIVE && <ComingSoon />}
-          </p>
+          <p className="font-semibold mb-1">Post jobs →</p>
           <p className="text-sm text-gray-700 dark:text-gray-300">
-            Your assistant writes the listing, you approve it. Sign in with Google, LinkedIn or email.
+            {EMPLOYER_MCP_LIVE
+              ? 'Your assistant writes the listing, you approve it. Sign in with Google, LinkedIn or email.'
+              : 'Prepare the ad with your assistant, then post it with our free form.'}
           </p>
         </a>
       </div>
@@ -205,28 +231,62 @@ export default function AgentsPage() {
       </div>
 
       <h2 id="employers" className="text-2xl font-bold mt-12 mb-4 scroll-mt-20">
-        Post and manage jobs{!EMPLOYER_MCP_LIVE && <ComingSoon />}
+        {EMPLOYER_MCP_LIVE ? 'Post and manage jobs' : 'Post a job'}
       </h2>
       <p className="text-gray-700 dark:text-gray-300 mb-6">
-        Hand your assistant a job ad, a link or a few notes. It fills in the listing, shows you a preview, and posts
-        it only when you say so. It goes through the same checks as the{' '}
-        <Link href="/post-job" className={linkClass}>post a job form</Link>.
+        {EMPLOYER_MCP_LIVE ? (
+          <>
+            Hand your assistant a job ad, a link or a few notes. It fills in the listing, shows you a preview, and posts
+            it only when you say so. It goes through the same checks as the{' '}
+            <Link href="/post-job" className={linkClass}>post a job form</Link>.
+          </>
+        ) : (
+          <>
+            Jobs are posted on the website, not from the assistant. Ask your assistant to prepare the details below,
+            then paste them into the <Link href="/post-job" className={linkClass}>post a job form</Link>.
+          </>
+        )}
       </p>
       <div className="space-y-6">
+        {EMPLOYER_MCP_LIVE && (
+          <Card>
+            <CardHeader>
+              <h3 className="text-xl font-semibold">How it works</h3>
+            </CardHeader>
+            <CardContent>
+              <ol className="list-decimal pl-5 space-y-2 text-gray-700 dark:text-gray-300">
+                <li>Add the employer server to your assistant (below).</li>
+                <li>
+                  Your assistant opens a seo-vacancy.eu sign-in page. Sign in with Google, LinkedIn or a magic link by
+                  email. If you are new, your account is created right there.
+                </li>
+                <li>Approve access. The assistant can then only act on your own listings.</li>
+                <li>Ask it to post a job. It previews the listing, checks with you, then publishes.</li>
+              </ol>
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader>
-            <h3 className="text-xl font-semibold">How it works</h3>
+            <h3 className="text-xl font-semibold">{EMPLOYER_MCP_LIVE ? 'What your assistant needs' : 'What to prepare'}</h3>
           </CardHeader>
           <CardContent>
-            <ol className="list-decimal pl-5 space-y-2 text-gray-700 dark:text-gray-300">
-              <li>Add the employer server to your assistant (below).</li>
-              <li>
-                Your assistant opens a seo-vacancy.eu sign-in page. Sign in with Google, LinkedIn or a magic link by
-                email. If you are new, your account is created right there.
-              </li>
-              <li>Approve access. The assistant can then only act on your own listings.</li>
-              <li>Ask it to post a job. It previews the listing, checks with you, then publishes.</li>
-            </ol>
+            <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+              {employerFields.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            {EMPLOYER_MCP_LIVE ? (
+              <p className="mt-3 text-gray-700 dark:text-gray-300">
+                It is told never to invent a salary or an apply link. If something is missing, it asks you.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-2 text-gray-700 dark:text-gray-300">
+                <p>Your assistant can prepare all of it. Copy this, and add your job ad at the end:</p>
+                <pre className="bg-muted rounded-md p-3 text-sm whitespace-pre-wrap break-words">{prepareAdPrompt}</pre>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -240,35 +300,19 @@ export default function AgentsPage() {
               live, usually within a day. Once you have a published job, your later posts go live straight away.
             </p>
             <p>
-              Track the status in <Link href="/my-jobs" className={linkClass}>My jobs</Link> or ask your assistant to
-              list your jobs.
+              Track the status in <Link href="/my-jobs" className={linkClass}>My jobs</Link>
+              {EMPLOYER_MCP_LIVE && ' or ask your assistant to list your jobs'}.
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <h3 className="text-xl font-semibold">What your assistant needs</h3>
-          </CardHeader>
-          <CardContent>
-            <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
-              {employerFields.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-            <p className="mt-3 text-gray-700 dark:text-gray-300">
-              It is told never to invent a salary or an apply link. If something is missing, it asks you.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <h3 className="text-xl font-semibold">Connect as an employer</h3>
-          </CardHeader>
-          <CardContent className="space-y-4 text-gray-700 dark:text-gray-300">
-            {EMPLOYER_MCP_LIVE ? (
-              <>
+        {EMPLOYER_MCP_LIVE && (
+          <>
+            <Card>
+              <CardHeader>
+                <h3 className="text-xl font-semibold">Connect as an employer</h3>
+              </CardHeader>
+              <CardContent className="space-y-4 text-gray-700 dark:text-gray-300">
                 <Code>{EMPLOYER_MCP_URL}</Code>
                 <p>
                   Add it like the search server above, as a separate connector. Choose OAuth if your client asks:
@@ -281,45 +325,40 @@ export default function AgentsPage() {
                     Then run <code>/mcp</code>, pick <em>seo-vacancy-employer</em> and choose <em>Authenticate</em>.
                   </p>
                 </div>
-              </>
-            ) : (
-              <p>
-                The employer server is being switched on. Until then, post through the{' '}
-                <Link href="/post-job" className={linkClass}>post a job form</Link>.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardHeader>
-            <h3 className="text-xl font-semibold">Employer tools</h3>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-3 text-gray-700 dark:text-gray-300">The four search tools are also included.</p>
-            <dl className="space-y-3">
-              {employerTools.map(([name, desc]) => (
-                <div key={name}>
-                  <dt className="font-mono font-semibold">{name}</dt>
-                  <dd className="text-gray-700 dark:text-gray-300">{desc}</dd>
-                </div>
-              ))}
-            </dl>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardHeader>
+                <h3 className="text-xl font-semibold">Employer tools</h3>
+              </CardHeader>
+              <CardContent>
+                <p className="mb-3 text-gray-700 dark:text-gray-300">The four search tools are also included.</p>
+                <dl className="space-y-3">
+                  {employerTools.map(([name, desc]) => (
+                    <div key={name}>
+                      <dt className="font-mono font-semibold">{name}</dt>
+                      <dd className="text-gray-700 dark:text-gray-300">{desc}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardHeader>
-            <h3 className="text-xl font-semibold">Things to ask</h3>
-          </CardHeader>
-          <CardContent>
-            <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
-              {employerPrompts.map((p) => (
-                <li key={p}>&ldquo;{p}&rdquo;</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardHeader>
+                <h3 className="text-xl font-semibold">Things to ask</h3>
+              </CardHeader>
+              <CardContent>
+                <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+                  {employerPrompts.map((p) => (
+                    <li key={p}>&ldquo;{p}&rdquo;</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </>
+        )}
       </div>
 
       <h2 id="api" className="text-2xl font-bold mt-12 mb-4 scroll-mt-20">API and fair use</h2>

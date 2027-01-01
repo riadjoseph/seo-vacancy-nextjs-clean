@@ -20,6 +20,31 @@ export interface JobFormData {
   featured?: boolean;
 }
 
+export const MIN_DESCRIPTION_WORDS = 100;
+/** Filler repeats itself; of 1,665 real ads, only one has fewer different words */
+const MIN_DIFFERENT_WORDS = 50;
+
+export const countWords = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+
+/** What is wrong with a job description, or null. Used by the forms and by the server (src/lib/job-posting.ts). */
+export const descriptionProblem = (text: string): string | null => {
+  if (countWords(text) < MIN_DESCRIPTION_WORDS) return `Job description must be at least ${MIN_DESCRIPTION_WORDS} words`;
+  const words = text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  if (new Set(words).size < MIN_DIFFERENT_WORDS || checkForSpamPatterns(text)) {
+    return "Job description repeats the same words too often. Please describe the role in full sentences";
+  }
+  return null;
+};
+
+/** What is wrong with a logo address, or null */
+const logoProblem = (url: string): string | null => {
+  if (!url?.trim()) return "Company logo is required";
+  try {
+    if (new URL(url.trim()).protocol === "https:") return null;
+  } catch {}
+  return "Please provide the web address of the logo, starting with https://";
+};
+
 // Simple validation function for the post job form
 export const validateJobForm = (formData: JobFormData): Record<string, string> => {
   const errors: Record<string, string> = {};
@@ -33,14 +58,20 @@ export const validateJobForm = (formData: JobFormData): Record<string, string> =
     errors.company_name = "Company name is required";
   }
 
+  const logo = logoProblem(formData.company_logo);
+  if (logo) {
+    errors.company_logo = logo;
+  }
+
   if (!formData.city?.trim()) {
     errors.city = "Location is required";
   }
 
   if (!formData.description?.trim()) {
     errors.description = "Job description is required";
-  } else if (formData.description.trim().split(/\s+/).length < 50) {
-    errors.description = "Job description must be at least 50 words";
+  } else {
+    const problem = descriptionProblem(formData.description);
+    if (problem) errors.description = problem;
   }
 
   if (!formData.category?.trim()) {

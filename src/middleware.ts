@@ -44,6 +44,18 @@ const BOT_UA_REGEX = new RegExp([
 const BOT_LOG_URL = process.env.BOT_LOG_URL || ''
 const BOT_LOG_KEY = process.env.BOT_LOG_KEY || ''
 
+const AGENT_SEARCH_PATH = '/.well-known/search'
+/** Small JSON files that say what agents can use here */
+const AGENT_CATALOGS = new Set([
+  '/.well-known/ai-catalog.json',
+  '/.well-known/ard.json',
+  '/.well-known/api-catalog',
+  '/.well-known/agent-skills/index.json',
+  '/.well-known/mcp/server-card.json',
+  '/.well-known/poppy.json',
+  '/mcp/server-card',
+])
+
 /** What an agent says about itself, and where it said it */
 type AgentClaim = { source: 'check-in' | 'mcp' | 'api' | 'page'; name: string; version?: string }
 
@@ -152,9 +164,10 @@ async function mcpClient(copy: Request): Promise<AgentClaim | undefined> {
 export function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl
 
-  // Public JSON API: log every call, whatever its user agent. The path only, never the search terms
+  // Public JSON API: log every call, whatever its user agent. The path only, never the search terms.
+  // Not the health check: monitors would call it all day
   if (pathname.startsWith('/api/v1/')) {
-    if (BOT_LOG_URL && req.method !== 'OPTIONS') {
+    if (BOT_LOG_URL && req.method !== 'OPTIONS' && pathname !== '/api/v1/status') {
       logBotHit(req, event, 'api', { source: 'api', name: claimedAgentName(req.headers, req.nextUrl.searchParams) })
     }
     return NextResponse.next()
@@ -211,18 +224,19 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
   // Pages, Markdown files, llms.txt…: ?agent= or X-Agent-Name, if given. This runs before the CDN cache, so cached
   // replies are logged too
   const pageAgent = pathname === '/mcp' ? '' : claimedAgentName(req.headers, req.nextUrl.searchParams)
-  // Every /mcp request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…).
+  // Every /mcp and agent search request comes from an agent, whatever its user agent (Cursor, openai-mcp, undici…).
   // So does a request with an agent name, even with a normal Chrome user agent
+  const isAgentOnly = pathname === '/mcp' || pathname === AGENT_SEARCH_PATH
   if (
     BOT_LOG_URL &&
-    ((pathname === '/mcp' && req.method !== 'OPTIONS') || pageAgent || isSigned(req) || BOT_UA_REGEX.test(ua))
+    ((isAgentOnly && req.method !== 'OPTIONS') || pageAgent || isSigned(req) || BOT_UA_REGEX.test(ua))
   ) {
     // Classify content type for response size estimation
     let content_type = 'html'
     if (pathname === '/mcp') content_type = 'mcp'
     else if (pathname === '/openapi.json') content_type = 'openapi'
-    else if (pathname === '/.well-known/ai-catalog.json' || pathname === '/.well-known/ard.json') content_type = 'ard'
-    else if (pathname.endsWith('.md')) content_type = 'markdown'
+    else if (AGENT_CATALOGS.has(pathname)) content_type = 'ard'
+    else if (pathname.endsWith('.md') || pathname === AGENT_SEARCH_PATH) content_type = 'markdown'
     else if (pathname === '/llms.txt' || pathname === '/llms.md') content_type = 'llms_txt'
     else if (pathname === '/robots.txt') content_type = 'robots_txt'
     else if (pathname === '/sitemap.txt') content_type = 'sitemap_txt'

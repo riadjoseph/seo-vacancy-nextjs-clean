@@ -1,7 +1,7 @@
 /**
- * Flip to true once the Supabase OAuth server answers on
- * /.well-known/oauth-authorization-server (employer MCP sign-in works).
- * Until then, /agents and the homepage show employer posting as "coming soon".
+ * Can employers post from their AI assistant? Needs a working OAuth server; Supabase's answers "disabled".
+ * false: /agents and the homepage send employers to the form, the API catalog leaves out /mcp/employer, and the
+ * site-wide OAuth metadata answers 404. true: the full employer texts and the metadata come back.
  */
 export const EMPLOYER_MCP_LIVE = false
 

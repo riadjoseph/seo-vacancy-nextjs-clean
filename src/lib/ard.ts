@@ -16,7 +16,7 @@ export function buildArdManifest() {
         identifier: 'urn:air:seo-vacancy.eu:mcp:jobs',
         displayName: `${SITE_NAME} MCP server`,
         type: 'application/mcp-server-card+json',
-        url: `${BASE_URL}/.well-known/mcp/server-card.json`,
+        url: `${BASE_URL}/mcp/server-card`,
         description:
           'Read-only MCP server (Streamable HTTP, no auth) to search current SEO, GEO and organic-growth jobs in Europe by keyword, city, specialisation and posting date.',
         tags,

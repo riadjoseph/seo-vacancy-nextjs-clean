@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { categories } from "@/data/categories";
 import { SeoSpecialization, SEO_SPECIALIZATIONS } from "@/data/types";
 import { Badge } from "@/components/ui/badge";
+import { countWords, MIN_DESCRIPTION_WORDS } from "@/utils/jobValidation";
 
 interface JobDescriptionProps {
   formData: {
@@ -37,8 +38,7 @@ const JobDescription = ({ formData, handleChange, onTagsChange, onCategoryChange
     onTagsChange(newTags);
   };
 
-  const wordCount = formData.description.trim().split(/\s+/).length;
-  const minWords = 100;
+  const wordCount = countWords(formData.description);
 
   return (
     <>
@@ -56,7 +56,7 @@ const JobDescription = ({ formData, handleChange, onTagsChange, onCategoryChange
         </div>
         
         {isPreview ? (
-        <div className="rich-article border rounded-md p-4 min-h-[150px]">
+        <div className="rich-article user-text border rounded-md p-4 min-h-[150px]">
           <LazyMarkdown>{formData.description}</LazyMarkdown>
         </div>
         ) : (
@@ -76,7 +76,7 @@ const JobDescription = ({ formData, handleChange, onTagsChange, onCategoryChange
             Requirements for a quality job description:
           </p>
           <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
-            <li>Minimum {minWords} words ({wordCount} current)</li>
+            <li>Minimum {MIN_DESCRIPTION_WORDS} words in full sentences ({wordCount} current)</li>
             <li>Supports Markdown formatting (**, __, #, etc.)</li>
             <li>Include clear responsibilities and requirements</li>
             <li>Mention required years of experience</li>

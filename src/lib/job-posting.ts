@@ -14,13 +14,13 @@ import { categories } from '@/data/categories'
 import { createJobSlug } from '@/utils/jobUtils'
 import { createTagSlug } from '@/utils/tagUtils'
 import { buildJobUrl } from '@/lib/indexing/urls'
+import { descriptionProblem, MIN_DESCRIPTION_WORDS } from '@/utils/jobValidation'
 
 // ---------- Constants ----------
 
 export const CATEGORY_NAMES = categories.map((c) => c.name) as [string, ...string[]]
 export const DURATIONS = [14, 30, 45, 60, 90] as const
 export const CURRENCIES = ['€', '$', '£'] as const
-const MIN_DESCRIPTION_WORDS = 50
 const MAX_START_DAYS_AHEAD = 30
 
 const TAG_BY_SLUG = new Map<string, Tag>(TAGS.map((t) => [createTagSlug(t), t]))
@@ -58,27 +58,23 @@ const tagSchema = z
     return tag
   })
 
-function isRepetitive(text: string): boolean {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return false
-  const counts = new Map<string, number>()
-  for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1)
-  return Math.max(...counts.values()) > words.length * 0.3
-}
-
 const baseFields = {
   title: z.string().trim().min(3).max(120).describe('Job title, e.g. "Senior Technical SEO Manager".'),
   company_name: z.string().trim().min(1).max(100).describe('Hiring company name.'),
-  company_logo: httpUrl.optional().describe('Public https URL of the company logo (optional).'),
+  // https only: browsers block http images on our pages
+  company_logo: z
+    .url({ protocol: /^https$/, hostname: z.regexes.domain })
+    .max(2000)
+    .describe('Public https URL of the company logo image.'),
   city: z.string().trim().min(1).max(100).describe('City where the job is based, or "Remote".'),
   description: z
     .string()
     .trim()
     .max(20000)
-    .refine((d) => d.split(/\s+/).filter(Boolean).length >= MIN_DESCRIPTION_WORDS, {
-      message: `Description must be at least ${MIN_DESCRIPTION_WORDS} words`,
+    .superRefine((d, ctx) => {
+      const problem = descriptionProblem(d)
+      if (problem) ctx.addIssue({ code: 'custom', message: problem })
     })
-    .refine((d) => !isRepetitive(d), { message: 'Description looks repetitive' })
     .describe(`Job description in Markdown, at least ${MIN_DESCRIPTION_WORDS} words. Raw HTML is shown as text.`),
   faq: z.string().trim().max(5000).optional().describe('Optional FAQ in Markdown.'),
   company_info: z.string().trim().max(3000).optional().describe('Optional "about the company" text in Markdown.'),
@@ -154,12 +150,12 @@ export type JobPostingUpdate = z.input<typeof jobPostingUpdateSchema>
 export const jobPostingToolShape = {
   title: z.string().describe('Job title, 3–120 characters, e.g. "Senior Technical SEO Manager".'),
   company_name: z.string().describe('Hiring company name.'),
-  company_logo: z.string().optional().describe('Optional public https URL of the company logo image.'),
+  company_logo: z.string().describe('Public https URL of the company logo image. Ask the user if you do not have it.'),
   city: z.string().describe('City where the job is based (e.g. "Berlin"), or "Remote".'),
   description: z
     .string()
     .describe(
-      `Full job description in Markdown, at least ${MIN_DESCRIPTION_WORDS} words: role, responsibilities, requirements, benefits. Raw HTML is shown as text.`
+      `Full job description in Markdown, at least ${MIN_DESCRIPTION_WORDS} words in full sentences: role, responsibilities, requirements, benefits. Raw HTML is shown as text.`
     ),
   faq: z.string().optional().describe('Optional FAQ in Markdown (e.g. "**Is it remote?** Hybrid, 2 days in office").'),
   company_info: z.string().optional().describe('Optional "about the company" text in Markdown.'),
