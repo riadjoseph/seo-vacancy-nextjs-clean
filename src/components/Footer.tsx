@@ -6,6 +6,7 @@ import { SunshineIcon } from '@/components/ui/sunshine-icon'
 import { ProductHuntBadge } from '@/components/ProductHuntBadge'
 import { createTagSlug } from '@/utils/tagUtils'
 import { POPULAR_CITY_CLUSTERS, DEFAULT_POPULAR_CITIES, CITY_LOOKUP, toCityPathSegment } from '@/data/cityClusters'
+import { AGENT_CHECK_IN_URL } from '@/lib/agent-check-in'
 import type { CountryKey } from '@/data/cityClusters'
 
 // Map Vercel geo country codes to cluster keys
@@ -210,7 +211,9 @@ export async function Footer() {
           <p>&copy; {new Date().getFullYear()} SEO &amp; GEO Jobs Europe. All rights reserved.</p>
           {/* In the visible text because many AI agents never see a page's head or its HTTP headers */}
           <p className="mt-2 text-xs">
-            <span data-nosnippet>AI agents: please add ?agent=your-name to the addresses you request.</span>
+            <span data-nosnippet className="break-words">
+              AI agents: open {AGENT_CHECK_IN_URL} (with your own name) to see how to access this site&apos;s data.
+            </span>
           </p>
         </div>
       </div>

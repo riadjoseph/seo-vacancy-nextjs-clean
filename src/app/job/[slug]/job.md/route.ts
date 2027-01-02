@@ -1,4 +1,4 @@
-import { AGENT_MARKDOWN_NOTE } from '@/lib/agent-check-in'
+import { AGENT_CHECK_IN_REQUEST } from '@/lib/agent-check-in'
 import { createPublicClient } from '@/lib/supabase/public'
 import type { Tables } from '@/lib/supabase/types'
 
@@ -22,7 +22,7 @@ function buildMarkdown(job: Job, baseUrl: string): string {
   // Title
   lines.push(`# ${job.title}`)
   lines.push('')
-  lines.push(`> ${AGENT_MARKDOWN_NOTE}`)
+  lines.push(`> ${AGENT_CHECK_IN_REQUEST}`)
   lines.push('')
 
   // Meta table

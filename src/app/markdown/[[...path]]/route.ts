@@ -1,7 +1,7 @@
 // Markdown versions of pages, for agents that send "Accept: text/markdown". The middleware rewrites the page's own
 // address to this route and answers 404 when it is opened directly.
 import { allPosts, findPostBySlug } from '@/content/blog'
-import { AGENT_MARKDOWN_NOTE } from '@/lib/agent-check-in'
+import { AGENT_CHECK_IN_REQUEST } from '@/lib/agent-check-in'
 import { BASE_URL, InvalidInputError, listCities, listTags, resolveTag, searchJobs } from '@/lib/jobs-api'
 import { inline, jobListMarkdown } from '@/lib/jobs-markdown'
 import type { SearchInput } from '@/lib/jobs-schema'
@@ -12,7 +12,7 @@ import { GET as jobMarkdown } from '@/app/job/[slug]/job.md/route'
 
 export const dynamic = 'force-dynamic'
 
-const NOTE = ['', `> ${AGENT_MARKDOWN_NOTE}`, '']
+const NOTE = ['', `> ${AGENT_CHECK_IN_REQUEST}`, '']
 const MORE = [
   '',
   '## Search',

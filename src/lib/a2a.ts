@@ -1,6 +1,6 @@
 // A2A (Agent2Agent) 1.0: the card that tells other agents what ours can do. The agent itself is at /a2a.
 import { PUBLIC_AGENT_URL } from '@/lib/agents-status'
-import { AGENT_NAME_REQUEST } from '@/lib/agent-check-in'
+import { AGENT_CHECK_IN_REQUEST } from '@/lib/agent-check-in'
 import { BASE_URL, SITE_NAME } from '@/lib/jobs-api'
 import { MAX_QUESTION_LENGTH } from '@/lib/job-query'
 import serverJson from '../../server.json'
@@ -14,7 +14,7 @@ export const AGENT_CARD = {
   description:
     'Finds current SEO, GEO (AI search) and organic-growth jobs in Europe. Read-only, free, no account. ' +
     'It works with fixed rules, not an AI model: it understands job searches in simple English and nothing else, ' +
-    `and every answer shows the filters it used. ${AGENT_NAME_REQUEST}`,
+    `and every answer shows the filters it used. ${AGENT_CHECK_IN_REQUEST}`,
   supportedInterfaces: [{ url: PUBLIC_AGENT_URL, protocolBinding: 'JSONRPC', protocolVersion: A2A_VERSION }],
   provider: { organization: SITE_NAME, url: BASE_URL },
   version: serverJson.version,

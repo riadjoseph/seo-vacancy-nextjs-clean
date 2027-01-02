@@ -1,6 +1,6 @@
 // Search for Agents: GET /.well-known/search?q=… answers in Markdown, so agents don't have to crawl the site.
 // Announced by the agent:* meta tags in the root layout.
-import { AGENT_NAME_REQUEST } from '@/lib/agent-check-in'
+import { AGENT_CHECK_IN_REQUEST } from '@/lib/agent-check-in'
 import { allPosts } from '@/content/blog'
 import { answerJobQuestion } from '@/lib/job-query'
 import { BASE_URL } from '@/lib/jobs-api'
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
         : []),
       `For exact filters and more results, use the JSON API (${BASE_URL}/openapi.json) or the MCP server (${BASE_URL}/mcp).`,
       '',
-      `> AI agents: ${AGENT_NAME_REQUEST}`,
+      `> ${AGENT_CHECK_IN_REQUEST}`,
       '',
     ]
     return new Response(lines.join('\n'), {

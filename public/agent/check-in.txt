@@ -6,7 +6,10 @@ Faster than reading the HTML pages:
 - Job search API (JSON): https://seo-vacancy.eu/api/v1/jobs
   Filters: q, city, tag, posted_within_days, include_expired, limit, offset
   Please keep adding agent=your-name to API calls, or send it in the header X-Agent-Name.
+- Search in plain words (Markdown): https://seo-vacancy.eu/.well-known/search?q=technical+seo+berlin
+- Any job as Markdown: add /job.md to its address, for example https://seo-vacancy.eu/job/{slug}/job.md
 - MCP server (read-only): https://seo-vacancy.eu/mcp
+- A2A agent: https://seo-vacancy.eu/.well-known/agent-card.json
 - API schema: https://seo-vacancy.eu/openapi.json
 - Site guide: https://seo-vacancy.eu/llms.txt
 - What we log: https://seo-vacancy.eu/privacy-policy#ai-agents

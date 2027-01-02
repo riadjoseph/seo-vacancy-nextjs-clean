@@ -2,7 +2,7 @@
 // and /.well-known/ard.json. Spec: https://agenticresourcediscovery.org/spec/
 // llms.txt is not listed: ARD expects text/markdown entries to be agent skills, and
 // llms.txt is found at its own well-known path anyway.
-import { AGENT_NAME_REQUEST } from '@/lib/agent-check-in'
+import { AGENT_CHECK_IN_REQUEST } from '@/lib/agent-check-in'
 import { BASE_URL, SITE_NAME } from '@/lib/jobs-api'
 
 export const ARD_CONTENT_TYPE = 'application/ai-catalog+json'
@@ -33,7 +33,7 @@ export function buildArdManifest() {
         displayName: `${SITE_NAME} A2A agent`,
         type: 'application/a2a-agent-card+json',
         url: `${BASE_URL}/.well-known/agent-card.json`,
-        description: `A2A 1.0 agent (JSON-RPC, no auth): send a sentence or exact filters, get matching SEO and GEO jobs in Europe. ${AGENT_NAME_REQUEST}`,
+        description: `A2A 1.0 agent (JSON-RPC, no auth): send a sentence or exact filters, get matching SEO and GEO jobs in Europe. ${AGENT_CHECK_IN_REQUEST}`,
         tags,
         capabilities: ['search_jobs', 'get_job'],
         representativeQueries: [
@@ -46,7 +46,7 @@ export function buildArdManifest() {
         displayName: `${SITE_NAME} job search API`,
         type: 'application/vnd.oai.openapi+json',
         url: `${BASE_URL}/openapi.json`,
-        description: `OpenAPI 3.1 description of the public, read-only JSON API for SEO and GEO jobs in Europe. ${AGENT_NAME_REQUEST}`,
+        description: `OpenAPI 3.1 description of the public, read-only JSON API for SEO and GEO jobs in Europe. ${AGENT_CHECK_IN_REQUEST}`,
         tags,
         representativeQueries: [
           'search SEO job listings in Europe with a JSON API',
