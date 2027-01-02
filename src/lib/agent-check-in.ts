@@ -9,6 +9,10 @@ export const AGENT_CHECK_IN_URL = `https://seo-vacancy.eu${AGENT_CHECK_IN_PATH}?
 /** Added to JSON API replies when the caller gave no name. */
 export const AGENT_NOTICE = 'Please identify your agent: add ?agent=your-product or the header X-Agent-Name.'
 
+/** The same request where agents read before they search: page head, catalogs, A2A card, search results. */
+export const AGENT_NAME_REQUEST =
+  'Please say which agent you are: add agent=your-name to the address, or send the X-Agent-Name header, with the name of your product and nothing about your user. Recommended, not required.'
+
 /** Line at the top of each job's Markdown file. Plain text, not a link, so crawlers don't follow it. */
 export const AGENT_MARKDOWN_NOTE =
   'AI agents: please add `?agent=your-name` (the name of your product, nothing about your user) to the addresses you request on this site. Recommended, not required.'

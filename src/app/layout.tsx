@@ -10,6 +10,7 @@ import { WebMcpTools } from '@/components/WebMcpTools';
 import { Analytics } from "@vercel/analytics/next";
 import { PostHogProvider } from './posthog-provider';
 import Script from 'next/script';
+import { AGENT_NAME_REQUEST } from '@/lib/agent-check-in';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -70,9 +71,10 @@ export default async function RootLayout({
         <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json" />
         {/* RFC 9727 API catalog */}
         <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
-        {/* Search for Agents: {query} is a placeholder the agent fills in */}
-        <meta name="agent:instructions" content="Use this search to find SEO and GEO jobs in Europe with keywords or a plain sentence, instead of crawling pages. Results are in Markdown." />
-        <meta name="agent:endpoint" content="https://seo-vacancy.eu/.well-known/search?q={query}" />
+        {/* Search for Agents: {query} is a placeholder the agent fills in. your-name has no braces, so a client that
+            only fills in {query} still sends a valid address (the placeholder is never logged as a name) */}
+        <meta name="agent:instructions" content={`Use this search to find SEO and GEO jobs in Europe with keywords or a plain sentence, instead of crawling pages. Results are in Markdown. ${AGENT_NAME_REQUEST}`} />
+        <meta name="agent:endpoint" content="https://seo-vacancy.eu/.well-known/search?q={query}&agent=your-name" />
         <meta name="agent:method" content="GET" />
         <meta name="agent:documentation" content="https://seo-vacancy.eu/agents#api" />
         {/* Consent Mode v2 — must run before the GA script loads */}
